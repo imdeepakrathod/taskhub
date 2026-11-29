@@ -41,11 +41,12 @@ export function CreateTaskModal({
   if (!isOpen) return null
 
   const onSubmit = async (data: CreateTaskFormData) => {
-    const estimatedMinutes = data.estimatedTime ? parseTimeToMinutes(data.estimatedTime) : null
+    const { estimatedTime, ...rest } = data
+    const estimatedMinutes = estimatedTime ? parseTimeToMinutes(estimatedTime) : null
     const payload = {
-      ...data,
-      assigneeId: data.assigneeId || null,
-      dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : null,
+      ...rest,
+      assigneeId: rest.assigneeId || null,
+      dueDate: rest.dueDate ? new Date(rest.dueDate).toISOString() : null,
       estimatedMinutes,
     }
     await onSubmitTask(payload)
