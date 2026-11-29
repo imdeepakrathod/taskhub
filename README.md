@@ -92,6 +92,13 @@
 - **Full Structured JSON Backups:** 1-click formatted JSON exports with project metadata, nested taxonomy labels, and assignee details for migration and archiving.
 - **Smart Data Scope Filtering:** Dynamic toggle allowing users to export either the active filtered view or the entire project task archive.
 
+### ⏱️ Agile Time Tracking & Worklogs Engine
+
+- **Smart Human-Friendly Parser:** Parses natural time inputs (`2h`, `45m`, `1h 30m`, `1.5h`, `2d`) into exact integer minute database records.
+- **Jira-Style Worklog History:** Dedicated worklogs thread per task with author avatars, logged duration badges, timestamps, notes, and RBAC deletion protection.
+- **Visual Progress & Overtime Alerts:** Live color-coded progress bars on task cards and detail panels showing logged percent, remaining hours, and overtime warnings (`> 100%`).
+- **Real-Time Socket Synchronization:** Live broadcasts (`task:worklog_added`, `task:worklog_removed`) sync progress bars across all connected collaborators instantly.
+
 ---
 
 ## 🏗️ System Architecture

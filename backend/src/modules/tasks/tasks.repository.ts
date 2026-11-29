@@ -9,6 +9,7 @@ type CreateTaskData = {
   priority?: TaskPriority
   position: number
   dueDate?: Date | null
+  estimatedMinutes?: number | null
   projectId: string
   assigneeId?: string | null
 }
@@ -20,6 +21,7 @@ type UpdateTaskData = {
   priority?: TaskPriority
   position?: number
   dueDate?: Date | null
+  estimatedMinutes?: number | null
   assigneeId?: string | null
 }
 
@@ -37,6 +39,7 @@ const taskSelect = {
   priority: true,
   position: true,
   dueDate: true,
+  estimatedMinutes: true,
   projectId: true,
   assigneeId: true,
   createdAt: true,
@@ -57,6 +60,12 @@ const taskSelect = {
           color: true,
         },
       },
+    },
+  },
+  worklogs: {
+    select: {
+      id: true,
+      durationMinutes: true,
     },
   },
 }
@@ -140,6 +149,12 @@ export async function findMyTasksInWorkspace(workspaceId: string, userId: string
           id: true,
           name: true,
           email: true,
+        },
+      },
+      worklogs: {
+        select: {
+          id: true,
+          durationMinutes: true,
         },
       },
     },

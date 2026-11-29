@@ -14,6 +14,7 @@ export const createTaskSchema = z.object({
   priority: taskPriorityEnum,
   assigneeId: z.string().uuid().nullable().optional(),
   dueDate: z.string().optional().nullable(),
+  estimatedTime: z.string().optional().nullable(),
 })
 
 export type CreateTaskFormData = z.infer<typeof createTaskSchema>

@@ -1,4 +1,5 @@
 import type { Task } from '../types'
+import { formatMinutes } from './timeTracking'
 
 /**
  * Escapes a cell value according to RFC 4180 standard for CSV.
@@ -69,6 +70,8 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
     'Assignee Name',
     'Assignee Email',
     'Due Date',
+    'Estimated Time',
+    'Logged Time',
     'Labels',
     'Created At',
     'Updated At',
@@ -77,6 +80,7 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
   const rows = tasks.map((task) => {
     const labelsStr = task.taskLabels?.map((tl) => tl.label.name).join(', ') ?? ''
     const dueDateStr = task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : ''
+    const totalLogged = task.worklogs?.reduce((sum, w) => sum + w.durationMinutes, 0) ?? 0
 
     return [
       escapeCSVValue(task.id),
@@ -87,6 +91,8 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
       escapeCSVValue(task.assignee?.name ?? 'Unassigned'),
       escapeCSVValue(task.assignee?.email ?? ''),
       escapeCSVValue(dueDateStr),
+      escapeCSVValue(task.estimatedMinutes ? formatMinutes(task.estimatedMinutes) : ''),
+      escapeCSVValue(formatMinutes(totalLogged)),
       escapeCSVValue(labelsStr),
       escapeCSVValue(new Date(task.createdAt).toLocaleString()),
       escapeCSVValue(new Date(task.updatedAt).toLocaleString()),
@@ -123,6 +129,8 @@ export function exportTasksToJSON(tasks: Task[], projectName: string): void {
           }
         : null,
       dueDate: task.dueDate,
+      estimatedMinutes: task.estimatedMinutes ?? null,
+      totalLoggedMinutes: task.worklogs?.reduce((sum, w) => sum + w.durationMinutes, 0) ?? 0,
       labels:
         task.taskLabels?.map((tl) => ({
           id: tl.label.id,
