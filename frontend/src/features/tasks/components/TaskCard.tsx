@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { LabelBadge } from '../../labels'
 import type { Task, TaskPriority, TaskStatus } from '../types'
+import { formatMinutes } from '../utils/timeTracking'
 import { DueDateBadge } from './DueDateBadge'
 
 const priorityStyles: Record<TaskPriority, string> = {
@@ -41,6 +42,12 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
   }
 
   const isDone = task.status === 'DONE'
+  const totalLogged = task.worklogs?.reduce((sum, w) => sum + w.durationMinutes, 0) ?? 0
+  const hasTimeTracking =
+    (task.estimatedMinutes !== undefined &&
+      task.estimatedMinutes !== null &&
+      task.estimatedMinutes > 0) ||
+    totalLogged > 0
 
   return (
     <div
@@ -85,6 +92,50 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
       {task.dueDate && (
         <div className="mt-2">
           <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
+        </div>
+      )}
+
+      {/* Time Tracking Progress Indicator */}
+      {hasTimeTracking && (
+        <div className="mt-2.5 space-y-1">
+          <div className="flex items-center justify-between text-[11px] text-gray-500">
+            <span className="flex items-center gap-1 font-medium">
+              <span>⏱️</span>
+              <span>{formatMinutes(totalLogged)}</span>
+              {task.estimatedMinutes && task.estimatedMinutes > 0 && (
+                <span className="text-gray-400">/ {formatMinutes(task.estimatedMinutes)}</span>
+              )}
+            </span>
+            {task.estimatedMinutes && task.estimatedMinutes > 0 && (
+              <span
+                className={`text-[10px] font-bold ${
+                  totalLogged > task.estimatedMinutes
+                    ? 'text-amber-600'
+                    : totalLogged === task.estimatedMinutes
+                      ? 'text-emerald-600'
+                      : 'text-gray-400'
+                }`}
+              >
+                {Math.round((totalLogged / task.estimatedMinutes) * 100)}%
+              </span>
+            )}
+          </div>
+          {task.estimatedMinutes && task.estimatedMinutes > 0 && (
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  totalLogged > task.estimatedMinutes
+                    ? 'bg-amber-500'
+                    : totalLogged === task.estimatedMinutes
+                      ? 'bg-emerald-500'
+                      : 'bg-indigo-600'
+                }`}
+                style={{
+                  width: `${Math.min(100, Math.round((totalLogged / task.estimatedMinutes) * 100))}%`,
+                }}
+              />
+            </div>
+          )}
         </div>
       )}
 

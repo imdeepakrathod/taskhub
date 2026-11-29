@@ -1,3 +1,4 @@
+import { AttachmentList } from '../../attachments'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { CommentThread } from '../../comments'
 import { LabelBadge, useLabelMutations, useLabels } from '../../labels'
@@ -5,7 +6,7 @@ import type { Member } from '../../members/types'
 import { useTaskMutations } from '../hooks/useTaskMutations'
 import type { Task, TaskPriority, TaskStatus } from '../types'
 import { DueDateBadge } from './DueDateBadge'
-import { AttachmentList } from '../../attachments'
+import { TaskWorklogsSection } from './TaskWorklogsSection'
 
 const statusLabels: Record<TaskStatus, string> = {
   BACKLOG: 'Backlog',
@@ -52,6 +53,12 @@ export function TaskDetailPanel({
   const attachedLabelIds = new Set(task.taskLabels?.map((tl) => tl.label.id) ?? [])
   const unattachedLabels = allLabels.filter((l) => !attachedLabelIds.has(l.id))
 
+  const currentUserRole = members.find((m) => m.user.id === user?.id)?.role
+
+  const handleUpdateEstimatedMinutes = async (minutes: number | null) => {
+    await updateTask({ taskId: task.id, input: { estimatedMinutes: minutes } })
+  }
+
   const handleStatusChange = (status: TaskStatus) => {
     void updateTask({ taskId: task.id, input: { status } })
   }
@@ -90,12 +97,14 @@ export function TaskDetailPanel({
     <>
       <div className="fixed inset-0 z-40 bg-black/20 backdrop-blur-xs" onClick={onClose} />
 
-      <div className="fixed right-0 top-0 z-50 flex h-full w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-          <h2 className="text-base font-bold text-gray-900 truncate pr-4">Task Details</h2>
+      <div className="fixed right-0 top-0 z-50 flex h-full w-full max-w-xl flex-col border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 px-6 py-4">
+          <h2 className="text-base font-bold text-gray-900 dark:text-gray-100 truncate pr-4">
+            Task Details
+          </h2>
           <button
             onClick={onClose}
-            className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition"
+            className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition cursor-pointer"
           >
             ✕
           </button>
@@ -257,8 +266,20 @@ export function TaskDetailPanel({
               <span>Updated {new Date(task.updatedAt).toLocaleDateString()}</span>
             </div>
           </div>
-          <div className="px-6 py-5 border-b border-gray-100">
+          <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <AttachmentList taskId={task.id} currentUserId={user?.id ?? ''} />
+          </div>
+          {/* Time Tracking & Worklogs Section */}
+          <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
+            <TaskWorklogsSection
+              taskId={task.id}
+              taskTitle={task.title}
+              estimatedMinutes={task.estimatedMinutes}
+              projectId={projectId}
+              currentUserId={user?.id ?? ''}
+              currentUserRole={currentUserRole}
+              onUpdateEstimatedMinutes={handleUpdateEstimatedMinutes}
+            />
           </div>
           {/* Comments Section */}
           <div className="px-6 py-5">

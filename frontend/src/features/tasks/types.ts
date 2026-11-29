@@ -9,6 +9,7 @@ export type Task = {
   priority: TaskPriority
   position: number
   dueDate: string | null
+  estimatedMinutes?: number | null
   projectId: string
   assigneeId: string | null
   createdAt: string
@@ -25,6 +26,40 @@ export type Task = {
       color: string
     }
   }[]
+  worklogs?: {
+    id: string
+    durationMinutes: number
+  }[]
+}
+
+export type Worklog = {
+  id: string
+  taskId: string
+  userId: string
+  durationMinutes: number
+  description: string | null
+  loggedAt: string
+  createdAt: string
+  updatedAt: string
+  user: {
+    id: string
+    name: string
+    email: string
+  }
+}
+
+export type WorklogSummary = {
+  totalLoggedMinutes: number
+  estimatedMinutes: number | null
+  remainingMinutes: number | null
+  progressPercent: number
+  logCount: number
+}
+
+export type CreateWorklogInput = {
+  durationMinutes: number
+  description?: string | null
+  loggedAt?: string
 }
 
 export type CreateTaskInput = {
@@ -33,6 +68,7 @@ export type CreateTaskInput = {
   status?: TaskStatus
   priority?: TaskPriority
   dueDate?: string | null
+  estimatedMinutes?: number | null
   assigneeId?: string | null
 }
 

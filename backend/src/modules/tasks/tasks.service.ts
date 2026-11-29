@@ -47,6 +47,7 @@ export async function createTask(
     status: input.status,
     priority: input.priority,
     dueDate: input.dueDate,
+    estimatedMinutes: input.estimatedMinutes,
     position,
     projectId,
     assigneeId: input.assigneeId,

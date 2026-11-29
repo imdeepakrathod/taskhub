@@ -14,6 +14,13 @@ export const createTaskBodySchema = z
     status: taskStatusEnum.optional(),
     priority: taskPriorityEnum.optional(),
     dueDate: z.coerce.date().nullable().optional(),
+    estimatedMinutes: z
+      .number()
+      .int('Estimated minutes must be an integer')
+      .min(0, 'Estimated minutes cannot be negative')
+      .max(525600, 'Estimated minutes cannot exceed 1 year')
+      .nullable()
+      .optional(),
     assigneeId: z.string().uuid('Invalid assignee ID').nullable().optional(),
   })
   .strict()
@@ -31,6 +38,13 @@ export const updateTaskBodySchema = z
     priority: taskPriorityEnum.optional(),
     position: z.number().int().min(0).optional(),
     dueDate: z.coerce.date().nullable().optional(),
+    estimatedMinutes: z
+      .number()
+      .int('Estimated minutes must be an integer')
+      .min(0, 'Estimated minutes cannot be negative')
+      .max(525600, 'Estimated minutes cannot exceed 1 year')
+      .nullable()
+      .optional(),
     assigneeId: z.string().uuid('Invalid assignee ID').nullable().optional(),
   })
   .strict()

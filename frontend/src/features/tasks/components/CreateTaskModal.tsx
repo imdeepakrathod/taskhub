@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import type { Member } from '../../members/types'
 import { createTaskSchema, type CreateTaskFormData } from '../schemas/taskSchemas'
 import type { TaskStatus } from '../types'
+import { parseTimeToMinutes } from '../utils/timeTracking'
 
 type CreateTaskModalProps = {
   isOpen: boolean
@@ -40,10 +41,13 @@ export function CreateTaskModal({
   if (!isOpen) return null
 
   const onSubmit = async (data: CreateTaskFormData) => {
+    const { estimatedTime, ...rest } = data
+    const estimatedMinutes = estimatedTime ? parseTimeToMinutes(estimatedTime) : null
     const payload = {
-      ...data,
-      assigneeId: data.assigneeId || null,
-      dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : null,
+      ...rest,
+      assigneeId: rest.assigneeId || null,
+      dueDate: rest.dueDate ? new Date(rest.dueDate).toISOString() : null,
+      estimatedMinutes,
     }
     await onSubmitTask(payload)
     reset()
@@ -148,6 +152,19 @@ export function CreateTaskModal({
                 className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600">
+              Estimated Time{' '}
+              <span className="text-gray-400 font-normal lowercase">(e.g. 4h, 1h 30m, 45m)</span>
+            </label>
+            <input
+              type="text"
+              {...register('estimatedTime')}
+              placeholder="e.g. 4h, 1h 30m"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+            />
           </div>
 
           <div className="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
