@@ -99,6 +99,13 @@
 - **Visual Progress & Overtime Alerts:** Live color-coded progress bars on task cards and detail panels showing logged percent, remaining hours, and overtime warnings (`> 100%`).
 - **Real-Time Socket Synchronization:** Live broadcasts (`task:worklog_added`, `task:worklog_removed`) sync progress bars across all connected collaborators instantly.
 
+### ✅ Interactive Task Subtasks & Checklists
+
+- **Granular Subtask Breakdown:** Split complex tasks into ordered, checkable sub-items directly inside the task detail drawer with inline click-to-edit titles.
+- **Optimistic UI & Instant Completion:** 0ms checkbox toggles powered by TanStack Query optimistic updates with automatic rollback safety.
+- **Kanban & List Progress Badges:** Visual completion counters (`☑️ 2/4`) and progress bars directly on Kanban cards and list rows, plus "Hide completed" filtering.
+- **Real-Time Checklist Sync:** Live Socket.IO broadcasts (`task:subtask_created`, `task:subtask_updated`, `task:subtask_deleted`) keep all project members synced instantly.
+
 ---
 
 ## 🏗️ System Architecture

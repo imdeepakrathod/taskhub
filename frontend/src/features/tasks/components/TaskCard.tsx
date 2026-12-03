@@ -48,6 +48,8 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
       task.estimatedMinutes !== null &&
       task.estimatedMinutes > 0) ||
     totalLogged > 0
+  const totalSubtasks = task.subtasks?.length ?? 0
+  const completedSubtasks = task.subtasks?.filter((s) => s.completed).length ?? 0
 
   return (
     <div
@@ -92,6 +94,32 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
       {task.dueDate && (
         <div className="mt-2">
           <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
+        </div>
+      )}
+
+      {/* Subtasks Checklist Progress */}
+      {totalSubtasks > 0 && (
+        <div className="mt-2.5 flex items-center gap-2 text-[11px]">
+          <span
+            className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium ${
+              completedSubtasks === totalSubtasks
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-gray-100 text-gray-600'
+            }`}
+          >
+            <span>☑️</span>
+            <span>
+              {completedSubtasks}/{totalSubtasks}
+            </span>
+          </span>
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                completedSubtasks === totalSubtasks ? 'bg-emerald-500' : 'bg-indigo-500'
+              }`}
+              style={{ width: `${Math.round((completedSubtasks / totalSubtasks) * 100)}%` }}
+            />
+          </div>
         </div>
       )}
 

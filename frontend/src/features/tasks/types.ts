@@ -30,6 +30,36 @@ export type Task = {
     id: string
     durationMinutes: number
   }[]
+  subtasks?: {
+    id: string
+    completed: boolean
+  }[]
+}
+
+export type Subtask = {
+  id: string
+  title: string
+  completed: boolean
+  position: number
+  taskId: string
+  createdAt: string
+  updatedAt: string
+}
+
+export type SubtaskSummary = {
+  total: number
+  completed: number
+  progressPercent: number
+}
+
+export type CreateSubtaskInput = {
+  title: string
+}
+
+export type UpdateSubtaskInput = {
+  title?: string
+  completed?: boolean
+  position?: number
 }
 
 export type Worklog = {

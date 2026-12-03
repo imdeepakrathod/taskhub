@@ -63,8 +63,21 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                 onClick={() => onSelectTask(task)}
               >
                 {/* Title */}
-                <td className="py-3 px-4 font-medium text-gray-900 max-w-xs truncate">
-                  <span className="hover:text-indigo-600 transition">{task.title}</span>
+                <td className="py-3 px-4 font-medium text-gray-900 max-w-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="truncate hover:text-indigo-600 transition">{task.title}</span>
+                    {task.subtasks && task.subtasks.length > 0 && (
+                      <span
+                        className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          task.subtasks.filter((s) => s.completed).length === task.subtasks.length
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        ☑️ {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length}
+                      </span>
+                    )}
+                  </div>
                 </td>
 
                 {/* Status Dropdown */}

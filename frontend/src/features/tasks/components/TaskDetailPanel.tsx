@@ -6,6 +6,7 @@ import type { Member } from '../../members/types'
 import { useTaskMutations } from '../hooks/useTaskMutations'
 import type { Task, TaskPriority, TaskStatus } from '../types'
 import { DueDateBadge } from './DueDateBadge'
+import { TaskSubtasksSection } from './TaskSubtasksSection'
 import { TaskWorklogsSection } from './TaskWorklogsSection'
 
 const statusLabels: Record<TaskStatus, string> = {
@@ -265,6 +266,10 @@ export function TaskDetailPanel({
               <span>Created {new Date(task.createdAt).toLocaleDateString()}</span>
               <span>Updated {new Date(task.updatedAt).toLocaleDateString()}</span>
             </div>
+          </div>
+          {/* Subtasks / Checklist Section */}
+          <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
+            <TaskSubtasksSection taskId={task.id} projectId={projectId} />
           </div>
           <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <AttachmentList taskId={task.id} currentUserId={user?.id ?? ''} />

@@ -23,6 +23,7 @@ import searchRouter from './modules/search/search.routes.js'
 import path from 'node:path'
 import attachmentsRouter from './modules/attachments/attachments.routes.js'
 import notificationsRouter from './modules/notifications/notifications.routes.js'
+import subtasksRouter from './modules/subtasks/subtasks.routes.js'
 import worklogsRouter from './modules/worklogs/worklogs.routes.js'
 import { getMyTasksController } from './modules/tasks/tasks.controller.js'
 import { authenticate } from './middlewares/authenticate.js'
@@ -85,6 +86,7 @@ app.use('/api/v1/projects/:projectId/tasks', tasksRouter)
 app.use('/api/v1/projects/:projectId/activity', projectActivityRouter)
 app.use('/api/v1/tasks/:taskId/comments', commentsRouter)
 app.use('/api/v1/tasks/:taskId/labels', taskLabelsRouter)
+app.use('/api/v1/tasks/:taskId/subtasks', subtasksRouter)
 app.use('/api/v1/tasks/:taskId/worklogs', worklogsRouter)
 app.use('/api/v1/workspaces/:workspaceId/search', searchRouter)
 app.use('/api/v1/tasks/:taskId/attachments', attachmentsRouter)
