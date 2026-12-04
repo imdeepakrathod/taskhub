@@ -68,6 +68,12 @@ const taskSelect = {
       durationMinutes: true,
     },
   },
+  subtasks: {
+    select: {
+      id: true,
+      completed: true,
+    },
+  },
 }
 
 export async function getNextTaskPosition(projectId: string): Promise<number> {
@@ -155,6 +161,12 @@ export async function findMyTasksInWorkspace(workspaceId: string, userId: string
         select: {
           id: true,
           durationMinutes: true,
+        },
+      },
+      subtasks: {
+        select: {
+          id: true,
+          completed: true,
         },
       },
     },

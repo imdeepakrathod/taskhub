@@ -143,6 +143,7 @@ model Task {
   taskLabels  TaskLabel[]
   attachments Attachment[]
   worklogs    Worklog[]
+  subtasks    Subtask[]
 
   @@index([projectId, status])
   @@index([assigneeId])
@@ -185,6 +186,23 @@ model Worklog {
   @@index([userId])
   @@index([loggedAt])
   @@map("worklogs")
+}
+
+// ─── Task Subtasks / Checklists ──────────────────────
+
+model Subtask {
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String   @db.VarChar(300)
+  completed Boolean  @default(false)
+  position  Int      @default(0)
+  taskId    String   @map("task_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, position])
+  @@map("subtasks")
 }
 
 // ─── Labels & TaskLabels ─────────────────────────────

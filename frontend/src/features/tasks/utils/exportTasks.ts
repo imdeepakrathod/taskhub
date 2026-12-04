@@ -72,6 +72,7 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
     'Due Date',
     'Estimated Time',
     'Logged Time',
+    'Subtasks Progress',
     'Labels',
     'Created At',
     'Updated At',
@@ -81,6 +82,9 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
     const labelsStr = task.taskLabels?.map((tl) => tl.label.name).join(', ') ?? ''
     const dueDateStr = task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : ''
     const totalLogged = task.worklogs?.reduce((sum, w) => sum + w.durationMinutes, 0) ?? 0
+    const totalSubtasks = task.subtasks?.length ?? 0
+    const completedSubtasks = task.subtasks?.filter((s) => s.completed).length ?? 0
+    const subtasksStr = totalSubtasks > 0 ? `${completedSubtasks}/${totalSubtasks}` : ''
 
     return [
       escapeCSVValue(task.id),
@@ -93,6 +97,7 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
       escapeCSVValue(dueDateStr),
       escapeCSVValue(task.estimatedMinutes ? formatMinutes(task.estimatedMinutes) : ''),
       escapeCSVValue(formatMinutes(totalLogged)),
+      escapeCSVValue(subtasksStr),
       escapeCSVValue(labelsStr),
       escapeCSVValue(new Date(task.createdAt).toLocaleString()),
       escapeCSVValue(new Date(task.updatedAt).toLocaleString()),
@@ -131,6 +136,10 @@ export function exportTasksToJSON(tasks: Task[], projectName: string): void {
       dueDate: task.dueDate,
       estimatedMinutes: task.estimatedMinutes ?? null,
       totalLoggedMinutes: task.worklogs?.reduce((sum, w) => sum + w.durationMinutes, 0) ?? 0,
+      subtasksSummary: {
+        total: task.subtasks?.length ?? 0,
+        completed: task.subtasks?.filter((s) => s.completed).length ?? 0,
+      },
       labels:
         task.taskLabels?.map((tl) => ({
           id: tl.label.id,

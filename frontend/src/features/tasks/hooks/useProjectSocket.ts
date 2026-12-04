@@ -79,8 +79,20 @@ export function useProjectSocket(projectId: string, workspaceId: string) {
       })
     }
 
+    const onSubtaskChanged = ({ taskId }: { taskId: string }) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.subtasks.byTask(taskId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.tasks.byProject(projectId),
+      })
+    }
+
     socket.on('task:attachment:created', onAttachmentCreated)
     socket.on('task:attachment:deleted', onAttachmentDeleted)
+    socket.on('task:subtask_created', onSubtaskChanged)
+    socket.on('task:subtask_updated', onSubtaskChanged)
+    socket.on('task:subtask_deleted', onSubtaskChanged)
     socket.on('task:created', onTaskCreated)
     socket.on('task:updated', onTaskUpdated)
     socket.on('task:deleted', onTaskDeleted)
@@ -94,6 +106,9 @@ export function useProjectSocket(projectId: string, workspaceId: string) {
       socket.off('task:deleted', onTaskDeleted)
       socket.off('task:attachment:created', onAttachmentCreated)
       socket.off('task:attachment:deleted', onAttachmentDeleted)
+      socket.off('task:subtask_created', onSubtaskChanged)
+      socket.off('task:subtask_updated', onSubtaskChanged)
+      socket.off('task:subtask_deleted', onSubtaskChanged)
     }
   }, [projectId, workspaceId, queryClient])
 

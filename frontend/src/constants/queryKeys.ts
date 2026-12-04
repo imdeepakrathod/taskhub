@@ -31,6 +31,9 @@ export const queryKeys = {
   attachments: {
     byTask: (taskId: string) => ['attachments', taskId] as const,
   },
+  subtasks: {
+    byTask: (taskId: string) => ['subtasks', taskId] as const,
+  },
   notifications: {
     byWorkspace: (workspaceId: string) => ['notifications', workspaceId] as const,
   },
