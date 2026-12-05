@@ -6,29 +6,46 @@ import {
   createWorkspaceLabel,
   deleteWorkspaceLabel,
   detachLabelFromTask,
+  updateWorkspaceLabel,
 } from '../api/labelsApi'
-import type { CreateLabelInput } from '../types'
+import type { CreateLabelInput, UpdateLabelInput } from '../types'
 
 export function useLabelMutations(workspaceId: string, projectId?: string) {
   const queryClient = useQueryClient()
 
   const invalidateLabels = () => {
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: queryKeys.labels.byWorkspace(workspaceId),
     })
   }
 
   const invalidateTasks = () => {
     if (projectId) {
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: queryKeys.tasks.byProject(projectId),
       })
+    } else {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.tasks.all,
+      })
     }
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.myTasks.byWorkspace(workspaceId),
+    })
   }
 
   const createMutation = useMutation({
     mutationFn: (input: CreateLabelInput) => createWorkspaceLabel(workspaceId, input),
     onSuccess: invalidateLabels,
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ labelId, input }: { labelId: string; input: UpdateLabelInput }) =>
+      updateWorkspaceLabel(workspaceId, labelId, input),
+    onSuccess: () => {
+      invalidateLabels()
+      invalidateTasks()
+    },
   })
 
   const deleteMutation = useMutation({
@@ -54,6 +71,8 @@ export function useLabelMutations(workspaceId: string, projectId?: string) {
   return {
     createLabel: createMutation.mutateAsync,
     isCreating: createMutation.isPending,
+    updateLabel: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
     deleteLabel: deleteMutation.mutateAsync,
     attachLabel: attachMutation.mutateAsync,
     detachLabel: detachMutation.mutateAsync,

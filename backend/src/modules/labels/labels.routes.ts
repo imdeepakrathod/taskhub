@@ -11,8 +11,13 @@ import {
   deleteLabelController,
   detachLabelController,
   listLabelsController,
+  updateLabelController,
 } from './labels.controller.js'
-import { attachLabelBodySchema, createLabelBodySchema } from './labels.schema.js'
+import {
+  attachLabelBodySchema,
+  createLabelBodySchema,
+  updateLabelBodySchema,
+} from './labels.schema.js'
 
 // Workspace Labels Router: /api/v1/workspaces/:workspaceId/labels
 export const workspaceLabelsRouter = Router({ mergeParams: true })
@@ -24,6 +29,11 @@ workspaceLabelsRouter.post(
   '/',
   validateBody(createLabelBodySchema),
   asyncHandler(createLabelController),
+)
+workspaceLabelsRouter.patch(
+  '/:labelId',
+  validateBody(updateLabelBodySchema),
+  asyncHandler(updateLabelController),
 )
 workspaceLabelsRouter.delete('/:labelId', asyncHandler(deleteLabelController))
 

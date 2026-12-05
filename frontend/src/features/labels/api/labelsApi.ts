@@ -1,6 +1,6 @@
 import { api } from '../../../lib/axios'
 import type { ApiSuccess } from '../../auth/types'
-import type { CreateLabelInput, Label } from '../types'
+import type { CreateLabelInput, Label, UpdateLabelInput } from '../types'
 
 export async function fetchWorkspaceLabels(workspaceId: string): Promise<Label[]> {
   const response = await api.get<ApiSuccess<{ labels: Label[] }>>(
@@ -16,6 +16,19 @@ export async function createWorkspaceLabel(
 ): Promise<Label> {
   const response = await api.post<ApiSuccess<{ label: Label }>>(
     `/workspaces/${workspaceId}/labels`,
+    input,
+  )
+
+  return response.data.data.label
+}
+
+export async function updateWorkspaceLabel(
+  workspaceId: string,
+  labelId: string,
+  input: UpdateLabelInput,
+): Promise<Label> {
+  const response = await api.patch<ApiSuccess<{ label: Label }>>(
+    `/workspaces/${workspaceId}/labels/${labelId}`,
     input,
   )
 

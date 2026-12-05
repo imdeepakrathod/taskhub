@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { AppLayout, type AppView } from '../components/layout/AppLayout'
 import { useAuth } from '../features/auth/hooks/useAuth'
+import { LabelsManagerView } from '../features/labels'
 import { MembersList } from '../features/members'
 import { CreateProjectModal, ProjectList } from '../features/projects'
 import { useProjects } from '../features/projects/hooks/useProjects'
@@ -74,6 +75,10 @@ export function DashboardPage() {
           currentUserId={user?.id ?? ''}
         />
       )
+    }
+
+    if (activeView === 'labels') {
+      return <LabelsManagerView workspaceId={activeWorkspace.id} />
     }
 
     // 🎯 My Tasks View

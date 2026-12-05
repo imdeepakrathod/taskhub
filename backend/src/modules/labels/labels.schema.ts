@@ -17,6 +17,25 @@ export const createLabelBodySchema = z
   })
   .strict()
 
+export const updateLabelBodySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Label name is required')
+      .max(50, 'Label name cannot exceed 50 characters')
+      .optional(),
+    color: z
+      .string()
+      .trim()
+      .regex(hexColorRegex, 'Color must be a valid 6-character hex code (e.g. #EF4444)')
+      .optional(),
+  })
+  .strict()
+  .refine((data) => data.name !== undefined || data.color !== undefined, {
+    message: 'At least one field (name or color) must be provided',
+  })
+
 export const attachLabelBodySchema = z
   .object({
     labelId: z.string().uuid('Invalid label ID'),
@@ -24,4 +43,5 @@ export const attachLabelBodySchema = z
   .strict()
 
 export type CreateLabelInput = z.infer<typeof createLabelBodySchema>
+export type UpdateLabelInput = z.infer<typeof updateLabelBodySchema>
 export type AttachLabelInput = z.infer<typeof attachLabelBodySchema>
