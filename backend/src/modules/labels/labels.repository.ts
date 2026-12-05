@@ -6,6 +6,11 @@ const labelSelect = {
   color: true,
   workspaceId: true,
   createdAt: true,
+  _count: {
+    select: {
+      taskLabels: true,
+    },
+  },
 }
 
 export async function findLabelsByWorkspace(workspaceId: string) {
@@ -26,6 +31,14 @@ export async function findLabelById(labelId: string) {
 export async function createLabel(workspaceId: string, name: string, color: string) {
   return prisma.label.create({
     data: { workspaceId, name, color },
+    select: labelSelect,
+  })
+}
+
+export async function updateLabelById(labelId: string, data: { name?: string; color?: string }) {
+  return prisma.label.update({
+    where: { id: labelId },
+    data,
     select: labelSelect,
   })
 }

@@ -1,7 +1,7 @@
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/httpErrors.js'
 import { prisma } from '../../config/database.js'
 
-import type { AttachLabelInput, CreateLabelInput } from './labels.schema.js'
+import type { AttachLabelInput, CreateLabelInput, UpdateLabelInput } from './labels.schema.js'
 import {
   attachLabelToTask as attachInDb,
   createLabel as createInDb,
@@ -10,6 +10,7 @@ import {
   findLabelById,
   findLabelsByWorkspace,
   findTaskLabel,
+  updateLabelById,
 } from './labels.repository.js'
 
 export async function listWorkspaceLabels(workspaceId: string) {
@@ -34,6 +35,41 @@ export async function createWorkspaceLabel(workspaceId: string, input: CreateLab
   }
 
   return createInDb(workspaceId, input.name, input.color)
+}
+
+export async function updateWorkspaceLabel(
+  labelId: string,
+  workspaceId: string,
+  input: UpdateLabelInput,
+) {
+  const label = await findLabelById(labelId)
+
+  if (!label || label.workspaceId !== workspaceId) {
+    throw new NotFoundError('Label not found', 'LABEL_NOT_FOUND')
+  }
+
+  if (input.name && input.name !== label.name) {
+    const duplicate = await prisma.label.findUnique({
+      where: {
+        workspaceId_name: {
+          workspaceId,
+          name: input.name,
+        },
+      },
+    })
+
+    if (duplicate) {
+      throw new ConflictError(
+        'A label with this name already exists in this workspace',
+        'LABEL_ALREADY_EXISTS',
+      )
+    }
+  }
+
+  return updateLabelById(labelId, {
+    ...(input.name !== undefined && { name: input.name }),
+    ...(input.color !== undefined && { color: input.color }),
+  })
 }
 
 export async function removeWorkspaceLabel(labelId: string, workspaceId: string) {

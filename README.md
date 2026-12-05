@@ -106,6 +106,12 @@
 - **Kanban & List Progress Badges:** Visual completion counters (`☑️ 2/4`) and progress bars directly on Kanban cards and list rows, plus "Hide completed" filtering.
 - **Real-Time Checklist Sync:** Live Socket.IO broadcasts (`task:subtask_created`, `task:subtask_updated`, `task:subtask_deleted`) keep all project members synced instantly.
 
+### 🏷️ Centralized Workspace Labels Manager
+
+- **Dedicated Sidebar Taxonomy Directory:** Full workspace-scoped `Labels` view with live search filtering, hex swatch display, and task assignment metrics.
+- **Inline Edit & Custom Color Picker:** Click-to-edit label names and colors with preset palettes, custom hex picker support, duplicate conflict checking, and instant board/task cache synchronization.
+- **Usage Count Analytics:** Live Prisma `_count` aggregations highlight used vs unused labels with safe deletion warnings displaying affected task counts.
+
 ---
 
 ## 🏗️ System Architecture

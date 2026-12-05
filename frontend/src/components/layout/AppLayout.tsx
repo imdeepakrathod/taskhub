@@ -7,7 +7,7 @@ import { CreateWorkspaceModal, WorkspaceSettingsModal } from '../../features/wor
 import type { Workspace } from '../../features/workspaces/types'
 import { NotificationBell } from '../../features/notifications'
 import { ThemeToggle } from '../common/ThemeToggle'
-export type AppView = 'projects' | 'team' | 'my-tasks'
+export type AppView = 'projects' | 'team' | 'my-tasks' | 'labels'
 
 type AppLayoutProps = {
   workspaces: Workspace[]
@@ -190,6 +190,20 @@ export function AppLayout({
               <span>🎯</span>
               <span>My Tasks</span>
             </button>
+
+            {/* 🏷️ Labels Manager Link */}
+            <button
+              type="button"
+              onClick={() => onNavigate('labels')}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition cursor-pointer ${
+                activeView === 'labels'
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-semibold'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <span>🏷️</span>
+              <span>Labels</span>
+            </button>
           </nav>
 
           {/* ── Polished Projects Tree (Linear/Notion Style) ────── */}
@@ -320,6 +334,13 @@ export function AppLayout({
               <>
                 <span>/</span>
                 <span className="font-semibold text-gray-900 dark:text-gray-100">My Tasks</span>
+              </>
+            )}
+
+            {activeView === 'labels' && (
+              <>
+                <span>/</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">Labels</span>
               </>
             )}
           </div>

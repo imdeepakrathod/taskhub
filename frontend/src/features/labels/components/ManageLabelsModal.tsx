@@ -1,20 +1,9 @@
 import { useState } from 'react'
 
+import { PRESET_LABEL_COLORS } from '../constants'
 import { useLabelMutations } from '../hooks/useLabelMutations'
 import { useLabels } from '../hooks/useLabels'
 import { LabelBadge } from './LabelBadge'
-
-const PRESET_COLORS = [
-  '#EF4444', // Red
-  '#F97316', // Orange
-  '#F59E0B', // Amber
-  '#10B981', // Emerald
-  '#06B6D4', // Cyan
-  '#3B82F6', // Blue
-  '#8B5CF6', // Purple
-  '#EC4899', // Pink
-  '#64748B', // Slate
-]
 
 type ManageLabelsModalProps = {
   isOpen: boolean
@@ -27,7 +16,7 @@ export function ManageLabelsModal({ isOpen, workspaceId, onClose }: ManageLabels
   const { createLabel, isCreating, deleteLabel } = useLabelMutations(workspaceId)
 
   const [name, setName] = useState('')
-  const [color, setColor] = useState(PRESET_COLORS[0])
+  const [color, setColor] = useState<string>(PRESET_LABEL_COLORS[0])
   const [error, setError] = useState<string | null>(null)
 
   if (!isOpen) return null
@@ -107,7 +96,7 @@ export function ManageLabelsModal({ isOpen, workspaceId, onClose }: ManageLabels
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1.5">Color</label>
             <div className="flex items-center gap-2">
-              {PRESET_COLORS.map((c) => (
+              {PRESET_LABEL_COLORS.map((c) => (
                 <button
                   key={c}
                   type="button"
