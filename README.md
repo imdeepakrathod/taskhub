@@ -112,6 +112,12 @@
 - **Inline Edit & Custom Color Picker:** Click-to-edit label names and colors with preset palettes, custom hex picker support, duplicate conflict checking, and instant board/task cache synchronization.
 - **Usage Count Analytics:** Live Prisma `_count` aggregations highlight used vs unused labels with safe deletion warnings displaying affected task counts.
 
+### 📈 Project Analytics & Velocity Insights
+
+- **Parallel PostgreSQL Aggregations:** Computes real-time task completion rates, status & priority distributions, and member workloads cleanly via Prisma `groupBy` and parallel queries.
+- **Time Budget & Contributor Tracking:** Displays total estimated vs logged hours, budget utilization bars, overtime task alerts, and logged time breakdowns per contributor.
+- **Checklist Velocity:** Aggregates subtask checklist completion rates across the entire project.
+
 ---
 
 ## 🏗️ System Architecture

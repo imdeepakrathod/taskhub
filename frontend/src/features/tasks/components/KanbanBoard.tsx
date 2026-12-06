@@ -173,21 +173,23 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-2xs transition"
+            className="flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/60 shadow-2xs transition cursor-pointer"
           >
             ← Back to Projects
           </button>
-          <h2 className="text-xl font-bold text-gray-900">{currentProjectName}</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+            {currentProjectName}
+          </h2>
 
           {/* Real-time Connection Status Badge */}
           {isConnected ? (
             <span
               title="Real-time WebSockets connected"
-              className="flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"
+              className="flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Live
@@ -195,9 +197,9 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
           ) : (
             <span
               title="Connecting to real-time server..."
-              className="flex items-center gap-1.5 rounded-full bg-gray-50 border border-gray-200 px-2 py-0.5 text-[10px] font-medium text-gray-400"
+              className="flex items-center gap-1.5 rounded-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-2 py-0.5 text-[10px] font-medium text-gray-400 dark:text-gray-500"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-gray-300" />
+              <span className="h-1.5 w-1.5 rounded-full bg-gray-300 dark:bg-gray-600" />
               Connecting
             </span>
           )}
@@ -205,7 +207,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
           {/* View Mode & Analytics Navigation */}
           <div className="flex items-center gap-2">
             {/* View Switcher: Board | List | Calendar */}
-            <div className="flex items-center rounded-lg border border-gray-200 bg-white p-0.5 shadow-2xs">
+            <div className="flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => {
@@ -215,7 +217,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'board' && activeView === 'board'
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                 }`}
               >
                 ▦ Board
@@ -229,7 +231,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'board' && activeView === 'list'
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                 }`}
               >
                 ☰ List
@@ -243,7 +245,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'board' && activeView === 'calendar'
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                 }`}
               >
                 📅 Calendar
@@ -251,14 +253,14 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
             </div>
 
             {/* Sub-tabs: Analytics & Activity */}
-            <div className="flex items-center rounded-lg border border-gray-200 bg-white p-0.5 shadow-2xs">
+            <div className="flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setActiveTab('analytics')}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'analytics'
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                 }`}
               >
                 📊 Analytics
@@ -269,7 +271,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'activity'
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                 }`}
               >
                 🕒 Activity
@@ -322,7 +324,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
       {activeTab === 'board' && (
         <>
           {/* Filter Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3.5 shadow-2xs">
             <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
               <div className="relative min-w-[200px] flex-1 max-w-xs">
                 <input
@@ -330,12 +332,12 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search tasks..."
-                  className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                   >
                     ✕
                   </button>
@@ -345,7 +347,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value as TaskPriority | 'ALL')}
-                className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="URGENT">Urgent</option>
@@ -357,7 +359,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedAssignee}
                 onChange={(e) => setSelectedAssignee(e.target.value)}
-                className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Assignees</option>
                 <option value="UNASSIGNED">Unassigned</option>
@@ -371,7 +373,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedLabel}
                 onChange={(e) => setSelectedLabel(e.target.value)}
-                className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Labels</option>
                 {labels.map((l) => (
@@ -384,7 +386,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedDueDate}
                 onChange={(e) => setSelectedDueDate(e.target.value)}
-                className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Due Dates</option>
                 <option value="OVERDUE">🔴 Overdue</option>
@@ -396,19 +398,21 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                  className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition cursor-pointer"
                 >
                   Clear filters
                 </button>
               )}
             </div>
 
-            <div className="text-xs text-gray-500 font-medium">
+            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
               Showing {filteredTasks.length} of {tasks.length} tasks
             </div>
           </div>
 
-          {isLoading && <p className="text-sm text-gray-500">Loading board tasks...</p>}
+          {isLoading && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Loading board tasks...</p>
+          )}
           {error && <p className="text-sm text-red-500">Failed to load tasks.</p>}
 
           {/* View Container: Board vs List vs Calendar */}
@@ -426,22 +430,24 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                     onDrop={(e) => handleColumnDrop(e, col.id)}
                     className={`flex flex-col rounded-xl border p-3 transition-colors ${
                       isOverThisColumn
-                        ? 'border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-200/70'
-                        : 'border-gray-200 bg-gray-50/70'
+                        ? 'border-indigo-400 dark:border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40 ring-2 ring-indigo-200/70 dark:ring-indigo-800/50'
+                        : 'border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/60'
                     }`}
                   >
                     <div className="flex items-center justify-between px-1 pb-3">
                       <div className="flex items-center gap-2">
                         <span className={`h-2.5 w-2.5 rounded-full ${col.dotColor}`} />
-                        <span className="font-semibold text-sm text-gray-800">{col.label}</span>
-                        <span className="rounded-full bg-gray-200/80 px-2 py-0.5 text-xs font-semibold text-gray-600">
+                        <span className="font-semibold text-sm text-gray-800 dark:text-gray-200">
+                          {col.label}
+                        </span>
+                        <span className="rounded-full bg-gray-200/80 dark:bg-gray-800 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
                           {colTasks.length}
                         </span>
                       </div>
                       <button
                         onClick={() => openCreateForColumn(col.id)}
                         title="Add task to column"
-                        className="rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 text-sm transition"
+                        className="rounded p-1 text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-200 text-sm transition cursor-pointer"
                       >
                         +
                       </button>
@@ -459,13 +465,13 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                       ))}
 
                       {isOverThisColumn && (
-                        <div className="rounded-lg border-2 border-dashed border-indigo-300 bg-indigo-50/60 p-3 text-center text-xs font-medium text-indigo-600">
+                        <div className="rounded-lg border-2 border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/60 dark:bg-indigo-950/50 p-3 text-center text-xs font-medium text-indigo-600 dark:text-indigo-300">
                           Drop to move to {col.label}
                         </div>
                       )}
 
                       {colTasks.length === 0 && !isOverThisColumn && (
-                        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 text-xs text-gray-400">
+                        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 dark:border-gray-800 text-xs text-gray-400 dark:text-gray-500">
                           {hasActiveFilters ? 'No matching tasks' : 'No tasks'}
                         </div>
                       )}

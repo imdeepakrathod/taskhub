@@ -6,10 +6,12 @@ import { formatMinutes } from '../utils/timeTracking'
 import { DueDateBadge } from './DueDateBadge'
 
 const priorityStyles: Record<TaskPriority, string> = {
-  LOW: 'bg-gray-100 text-gray-700 border-gray-200',
-  MEDIUM: 'bg-blue-50 text-blue-700 border-blue-200',
-  HIGH: 'bg-orange-50 text-orange-700 border-orange-200',
-  URGENT: 'bg-red-50 text-red-700 border-red-200 font-semibold',
+  LOW: 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700',
+  MEDIUM:
+    'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
+  HIGH: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
+  URGENT:
+    'bg-red-50 text-red-700 border-red-200 font-semibold dark:bg-red-950/60 dark:text-red-300 dark:border-red-800',
 }
 
 function getInitials(name: string): string {
@@ -57,28 +59,32 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onClick={() => onClick(task)}
-      className={`group rounded-lg border bg-white p-3.5 transition-all select-none cursor-grab active:cursor-grabbing ${
+      className={`group rounded-lg border bg-white dark:bg-gray-900 p-3.5 transition-all select-none cursor-grab active:cursor-grabbing ${
         isDragging
-          ? 'opacity-40 border-indigo-400 rotate-1 shadow-md scale-[0.98]'
-          : 'border-gray-200 shadow-2xs hover:border-indigo-300 hover:shadow-xs'
+          ? 'opacity-40 border-indigo-400 dark:border-indigo-500 rotate-1 shadow-md scale-[0.98]'
+          : 'border-gray-200 dark:border-gray-800 shadow-2xs hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-xs'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h4 className="font-medium text-sm text-gray-900 leading-snug">{task.title}</h4>
+        <h4 className="font-medium text-sm text-gray-900 dark:text-gray-100 leading-snug">
+          {task.title}
+        </h4>
         <button
           onClick={(e) => {
             e.stopPropagation()
             onDelete(task.id)
           }}
           title="Delete task"
-          className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-600 text-xs transition"
+          className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-600 dark:hover:text-red-400 text-xs transition cursor-pointer"
         >
           ✕
         </button>
       </div>
 
       {task.description && (
-        <p className="mt-1.5 text-xs text-gray-500 line-clamp-2">{task.description}</p>
+        <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
+          {task.description}
+        </p>
       )}
 
       {/* Attached Labels */}
@@ -103,8 +109,8 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
           <span
             className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium ${
               completedSubtasks === totalSubtasks
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-gray-100 text-gray-600'
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
             }`}
           >
             <span>☑️</span>
@@ -112,7 +118,7 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
               {completedSubtasks}/{totalSubtasks}
             </span>
           </span>
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
                 completedSubtasks === totalSubtasks ? 'bg-emerald-500' : 'bg-indigo-500'
@@ -126,22 +132,24 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
       {/* Time Tracking Progress Indicator */}
       {hasTimeTracking && (
         <div className="mt-2.5 space-y-1">
-          <div className="flex items-center justify-between text-[11px] text-gray-500">
+          <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
             <span className="flex items-center gap-1 font-medium">
               <span>⏱️</span>
               <span>{formatMinutes(totalLogged)}</span>
               {task.estimatedMinutes && task.estimatedMinutes > 0 && (
-                <span className="text-gray-400">/ {formatMinutes(task.estimatedMinutes)}</span>
+                <span className="text-gray-400 dark:text-gray-500">
+                  / {formatMinutes(task.estimatedMinutes)}
+                </span>
               )}
             </span>
             {task.estimatedMinutes && task.estimatedMinutes > 0 && (
               <span
                 className={`text-[10px] font-bold ${
                   totalLogged > task.estimatedMinutes
-                    ? 'text-amber-600'
+                    ? 'text-amber-600 dark:text-amber-400'
                     : totalLogged === task.estimatedMinutes
-                      ? 'text-emerald-600'
-                      : 'text-gray-400'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-gray-400 dark:text-gray-500'
                 }`}
               >
                 {Math.round((totalLogged / task.estimatedMinutes) * 100)}%
@@ -149,14 +157,14 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
             )}
           </div>
           {task.estimatedMinutes && task.estimatedMinutes > 0 && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   totalLogged > task.estimatedMinutes
                     ? 'bg-amber-500'
                     : totalLogged === task.estimatedMinutes
                       ? 'bg-emerald-500'
-                      : 'bg-indigo-600'
+                      : 'bg-indigo-600 dark:bg-indigo-500'
                 }`}
                 style={{
                   width: `${Math.min(100, Math.round((totalLogged / task.estimatedMinutes) * 100))}%`,
@@ -167,7 +175,7 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
         </div>
       )}
 
-      <div className="mt-3 flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+      <div className="mt-3 flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-800 text-xs">
         <div className="flex items-center gap-1.5">
           <span
             className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${
@@ -180,7 +188,7 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
           {task.assignee && (
             <span
               title={`Assigned to ${task.assignee.name}`}
-              className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700 border border-indigo-200"
+              className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-[9px] font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"
             >
               {getInitials(task.assignee.name)}
             </span>
@@ -194,7 +202,7 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
             e.stopPropagation()
             onStatusChange(task.id, e.target.value as TaskStatus)
           }}
-          className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[11px] text-gray-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+          className="rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-1.5 py-0.5 text-[11px] text-gray-600 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
         >
           <option value="TODO">To Do</option>
           <option value="IN_PROGRESS">In Progress</option>

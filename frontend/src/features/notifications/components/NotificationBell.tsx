@@ -57,7 +57,7 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         title="Notifications"
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition shadow-2xs cursor-pointer"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100 transition shadow-2xs cursor-pointer"
       >
         <span className="text-base">🔔</span>
         {unreadCount > 0 && (
@@ -69,13 +69,15 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
 
       {/* Popover Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-gray-200 bg-white shadow-xl z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-xl z-50 overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 bg-gray-50/60">
+          <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 px-4 py-3 bg-gray-50/60 dark:bg-gray-800/50">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                Notifications
+              </h3>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                <span className="rounded-full bg-indigo-100 dark:bg-indigo-950/70 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                   {unreadCount} new
                 </span>
               )}
@@ -84,7 +86,7 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
               <button
                 type="button"
                 onClick={() => markAllAsRead()}
-                className="text-xs text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer"
+                className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium cursor-pointer"
               >
                 Mark all read
               </button>
@@ -92,14 +94,14 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex border-b border-gray-100 px-4 pt-2 gap-4 text-xs font-medium">
+          <div className="flex border-b border-gray-100 dark:border-gray-800 px-4 pt-2 gap-4 text-xs font-medium">
             <button
               type="button"
               onClick={() => setFilter('all')}
               className={`pb-2 border-b-2 cursor-pointer transition ${
                 filter === 'all'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-800'
+                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
               }`}
             >
               All ({notifications.length})
@@ -109,8 +111,8 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
               onClick={() => setFilter('unread')}
               className={`pb-2 border-b-2 cursor-pointer transition ${
                 filter === 'unread'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-800'
+                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
               }`}
             >
               Unread ({unreadCount})
@@ -118,9 +120,9 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-gray-50">
+          <div className="max-h-80 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800">
             {displayedNotifications.length === 0 ? (
-              <div className="py-8 text-center text-xs text-gray-400">
+              <div className="py-8 text-center text-xs text-gray-400 dark:text-gray-500">
                 {filter === 'unread' ? 'No unread notifications 🎉' : 'No notifications yet'}
               </div>
             ) : (
@@ -128,24 +130,28 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
                 <div
                   key={notif.id}
                   onClick={() => handleNotificationClick(notif)}
-                  className={`flex items-start gap-3 p-3.5 hover:bg-gray-50/80 transition cursor-pointer ${
-                    !notif.read ? 'bg-indigo-50/30' : ''
+                  className={`flex items-start gap-3 p-3.5 hover:bg-gray-50/80 dark:hover:bg-gray-800/60 transition cursor-pointer ${
+                    !notif.read ? 'bg-indigo-50/30 dark:bg-indigo-950/30' : ''
                   }`}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-sm">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 text-sm">
                     {notif.type === 'TASK_ASSIGNED' ? '📋' : '💬'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-800 leading-snug">
-                      <span className="font-semibold text-gray-900">{notif.actor.name} </span>
+                    <p className="text-xs text-gray-800 dark:text-gray-200 leading-snug">
+                      <span className="font-semibold text-gray-900 dark:text-gray-100">
+                        {notif.actor.name}{' '}
+                      </span>
                       {notif.message.replace(`${notif.actor.name} `, '')}
                     </p>
-                    <p className="text-[10px] text-gray-400 mt-1">{timeAgo(notif.createdAt)}</p>
+                    <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                      {timeAgo(notif.createdAt)}
+                    </p>
                   </div>
                   {!notif.read && (
                     <span
                       title="Unread"
-                      className="h-2 w-2 rounded-full bg-indigo-600 shrink-0 mt-1"
+                      className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0 mt-1"
                     />
                   )}
                 </div>

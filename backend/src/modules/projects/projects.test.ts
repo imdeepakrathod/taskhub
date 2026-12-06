@@ -246,4 +246,77 @@ describe('Projects API Integration Tests', () => {
       expect(check).not.toBeNull()
     })
   })
+
+  describe('GET /api/v1/workspaces/:workspaceId/projects/:projectId/analytics', () => {
+    it('returns task distribution alongside time tracking and subtask analytics', async () => {
+      const { auth, workspace } = await createWorkspaceWithUser()
+
+      const projRes = await request(app)
+        .post(`/api/v1/workspaces/${workspace.id}/projects`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+        .send({ name: 'Analytics Project' })
+      const projectId = projRes.body.data.project.id as string
+
+      // Create two tasks (one with estimate 60 mins)
+      const task1Res = await request(app)
+        .post(`/api/v1/projects/${projectId}/tasks`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+        .send({ title: 'Task 1', status: 'DONE', estimatedMinutes: 60 })
+      const task1Id = task1Res.body.data.task.id as string
+
+      await request(app)
+        .post(`/api/v1/projects/${projectId}/tasks`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+        .send({ title: 'Task 2', status: 'IN_PROGRESS', priority: 'URGENT', estimatedMinutes: 120 })
+
+      // Log 90 mins on task1 -> overtime!
+      await request(app)
+        .post(`/api/v1/tasks/${task1Id}/worklogs`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+        .send({ durationMinutes: 90 })
+
+      // Add 2 subtasks (1 done, 1 open)
+      const sub1Res = await request(app)
+        .post(`/api/v1/tasks/${task1Id}/subtasks`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+        .send({ title: 'Subtask A' })
+      const sub1Id = sub1Res.body.data.subtask.id as string
+
+      await request(app)
+        .post(`/api/v1/tasks/${task1Id}/subtasks`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+        .send({ title: 'Subtask B' })
+
+      await request(app)
+        .patch(`/api/v1/tasks/${task1Id}/subtasks/${sub1Id}`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+        .send({ completed: true })
+
+      const analyticsRes = await request(app)
+        .get(`/api/v1/workspaces/${workspace.id}/projects/${projectId}/analytics`)
+        .set('Authorization', `Bearer ${auth.accessToken}`)
+
+      expect(analyticsRes.status).toBe(200)
+      expect(analyticsRes.body.data.analytics).toMatchObject({
+        totalTasks: 2,
+        completedTasks: 1,
+        completionPercentage: 50,
+        timeTracking: {
+          totalEstimatedMinutes: 180,
+          totalLoggedMinutes: 90,
+          tasksWithEstimateCount: 2,
+          overtimeTasksCount: 1,
+        },
+        subtaskStats: {
+          totalSubtasks: 2,
+          completedSubtasks: 1,
+          completionPercentage: 50,
+        },
+      })
+      expect(analyticsRes.body.data.analytics.timeTracking.timeByMember[0]).toMatchObject({
+        userId: auth.user.id,
+        loggedMinutes: 90,
+      })
+    })
+  })
 })
