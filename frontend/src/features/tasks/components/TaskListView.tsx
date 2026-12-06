@@ -4,11 +4,26 @@ import type { Task, TaskPriority, TaskStatus, UpdateTaskInput } from '../types'
 import { DueDateBadge } from './DueDateBadge'
 
 const statusOptions: Record<TaskStatus, { label: string; color: string }> = {
-  BACKLOG: { label: 'Backlog', color: 'bg-gray-100 text-gray-700' },
-  TODO: { label: 'To Do', color: 'bg-slate-100 text-slate-700' },
-  IN_PROGRESS: { label: 'In Progress', color: 'bg-blue-100 text-blue-700' },
-  IN_REVIEW: { label: 'In Review', color: 'bg-purple-100 text-purple-700' },
-  DONE: { label: 'Done', color: 'bg-green-100 text-green-700' },
+  BACKLOG: {
+    label: 'Backlog',
+    color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+  },
+  TODO: {
+    label: 'To Do',
+    color: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  },
+  IN_PROGRESS: {
+    label: 'In Progress',
+    color: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+  },
+  IN_REVIEW: {
+    label: 'In Review',
+    color: 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300',
+  },
+  DONE: {
+    label: 'Done',
+    color: 'bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300',
+  },
 }
 
 const priorityOptions: Record<TaskPriority, { label: string; dot: string }> = {
@@ -28,10 +43,10 @@ type TaskListViewProps = {
 export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: TaskListViewProps) {
   if (tasks.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-white text-center">
+      <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-center">
         <span className="text-2xl mb-1">📋</span>
-        <p className="text-sm font-medium text-gray-700">No tasks found</p>
-        <p className="text-xs text-gray-400 mt-0.5">
+        <p className="text-sm font-medium text-gray-700 dark:text-gray-300">No tasks found</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
           Try adjusting your filters or create a new task.
         </p>
       </div>
@@ -39,11 +54,11 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xs">
+    <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-2xs">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           {/* Table Header */}
-          <thead className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+          <thead className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/50 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             <tr>
               <th className="py-3 px-4">Task Title</th>
               <th className="py-3 px-3 w-36">Status</th>
@@ -55,23 +70,25 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
           </thead>
 
           {/* Table Body */}
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {tasks.map((task) => (
               <tr
                 key={task.id}
-                className="group hover:bg-gray-50/60 transition cursor-pointer"
+                className="group hover:bg-gray-50/60 dark:hover:bg-gray-800/40 transition cursor-pointer"
                 onClick={() => onSelectTask(task)}
               >
                 {/* Title */}
-                <td className="py-3 px-4 font-medium text-gray-900 max-w-xs">
+                <td className="py-3 px-4 font-medium text-gray-900 dark:text-gray-100 max-w-xs">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="truncate hover:text-indigo-600 transition">{task.title}</span>
+                    <span className="truncate hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                      {task.title}
+                    </span>
                     {task.subtasks && task.subtasks.length > 0 && (
                       <span
                         className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                           task.subtasks.filter((s) => s.completed).length === task.subtasks.length
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-gray-100 text-gray-600'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
                         }`}
                       >
                         ☑️ {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length}
@@ -92,7 +109,11 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                     }`}
                   >
                     {Object.entries(statusOptions).map(([key, opt]) => (
-                      <option key={key} value={key} className="bg-white text-gray-900 font-normal">
+                      <option
+                        key={key}
+                        value={key}
+                        className="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-normal"
+                      >
                         {opt.label}
                       </option>
                     ))}
@@ -110,7 +131,7 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                       onChange={(e) =>
                         onUpdateTask(task.id, { priority: e.target.value as TaskPriority })
                       }
-                      className="rounded border border-gray-200 bg-transparent px-1.5 py-0.5 text-xs text-gray-700 cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="rounded border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-gray-900 px-1.5 py-0.5 text-xs text-gray-700 dark:text-gray-200 cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     >
                       {Object.entries(priorityOptions).map(([key, opt]) => (
                         <option key={key} value={key}>
@@ -126,7 +147,7 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                   <select
                     value={task.assigneeId ?? ''}
                     onChange={(e) => onUpdateTask(task.id, { assigneeId: e.target.value || null })}
-                    className="max-w-[140px] truncate rounded border border-gray-200 bg-transparent px-1.5 py-0.5 text-xs text-gray-700 cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="max-w-[140px] truncate rounded border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-gray-900 px-1.5 py-0.5 text-xs text-gray-700 dark:text-gray-200 cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">Unassigned</option>
                     {members.map((m) => (
@@ -142,7 +163,9 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                   {task.dueDate ? (
                     <DueDateBadge dueDate={task.dueDate} isDone={task.status === 'DONE'} />
                   ) : (
-                    <span className="text-gray-300 italic text-[11px]">No date</span>
+                    <span className="text-gray-300 dark:text-gray-600 italic text-[11px]">
+                      No date
+                    </span>
                   )}
                 </td>
 
@@ -156,10 +179,10 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                           <LabelBadge key={label.id} name={label.name} color={label.color} />
                         ))
                     ) : (
-                      <span className="text-gray-300 text-[11px]">—</span>
+                      <span className="text-gray-300 dark:text-gray-600 text-[11px]">—</span>
                     )}
                     {task.taskLabels && task.taskLabels.length > 2 && (
-                      <span className="text-[10px] text-gray-400 font-medium">
+                      <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium">
                         +{task.taskLabels.length - 2}
                       </span>
                     )}

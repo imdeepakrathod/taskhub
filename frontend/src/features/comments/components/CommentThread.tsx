@@ -138,13 +138,15 @@ export function CommentThread({ taskId, currentUserId, members = [] }: CommentTh
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-800">
+        <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
           Comments
           {comments.length > 0 && (
             <span className="ml-2 text-xs font-normal text-gray-400">({comments.length})</span>
           )}
         </h3>
-        <span className="text-[10px] text-gray-400">Markdown & @mentions supported</span>
+        <span className="text-[10px] text-gray-400 dark:text-gray-500">
+          Markdown &amp; @mentions supported
+        </span>
       </div>
 
       {/* Comments List */}
@@ -160,14 +162,18 @@ export function CommentThread({ taskId, currentUserId, members = [] }: CommentTh
 
           return (
             <div key={comment.id} className="group flex gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700 mt-0.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">
                 {getInitials(comment.author.name)}
               </div>
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-gray-800">{comment.author.name}</span>
-                  <span className="text-[10px] text-gray-400">{timeAgo(comment.createdAt)}</span>
+                  <span className="text-xs font-semibold text-gray-800 dark:text-gray-200">
+                    {comment.author.name}
+                  </span>
+                  <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                    {timeAgo(comment.createdAt)}
+                  </span>
 
                   {isAuthor && (
                     <button
@@ -189,11 +195,14 @@ export function CommentThread({ taskId, currentUserId, members = [] }: CommentTh
       </div>
 
       {/* New Comment Input with Mention Dropdown */}
-      <form onSubmit={handleSubmit} className="relative border-t border-gray-100 pt-3">
+      <form
+        onSubmit={handleSubmit}
+        className="relative border-t border-gray-100 dark:border-gray-800 pt-3"
+      >
         {/* Mentions Autocomplete Popover */}
         {mentionQuery !== null && filteredMembers.length > 0 && (
-          <div className="absolute bottom-full mb-2 left-0 w-64 max-h-48 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-xl z-50 py-1">
-            <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100">
+          <div className="absolute bottom-full mb-2 left-0 w-64 max-h-48 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-xl z-50 py-1">
+            <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 border-b border-gray-100 dark:border-gray-800">
               Mention Member
             </div>
             {filteredMembers.map((member, index) => (
@@ -204,14 +213,18 @@ export function CommentThread({ taskId, currentUserId, members = [] }: CommentTh
                   insertMention(member)
                 }}
                 className={`flex items-center gap-2 px-3 py-1.5 cursor-pointer text-xs transition ${
-                  index === selectedIndex ? 'bg-indigo-50 text-indigo-900' : 'hover:bg-gray-50'
+                  index === selectedIndex
+                    ? 'bg-indigo-50 text-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200'
+                    : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                 }`}
               >
-                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-600">
+                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-[9px] font-bold text-indigo-600 dark:text-indigo-300">
                   {getInitials(member.user.name)}
                 </div>
                 <div className="truncate">
-                  <span className="font-medium text-gray-900">{member.user.name}</span>
+                  <span className="font-medium text-gray-900 dark:text-gray-100">
+                    {member.user.name}
+                  </span>
                   <span className="text-gray-400 text-[10px] ml-1.5">@{member.user.name}</span>
                 </div>
               </div>
@@ -226,13 +239,22 @@ export function CommentThread({ taskId, currentUserId, members = [] }: CommentTh
           onKeyDown={handleKeyDown}
           rows={2}
           placeholder="Write a comment with Markdown or @mention someone..."
-          className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+          className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
         />
         <div className="flex items-center justify-between mt-2">
-          <span className="text-[10px] text-gray-400">
-            Tip: Type <code className="bg-gray-100 px-1 py-0.5 rounded text-gray-600">@</code> to
-            mention, <code className="bg-gray-100 px-1 py-0.5 rounded text-gray-600">**bold**</code>
-            , <code className="bg-gray-100 px-1 py-0.5 rounded text-gray-600">`code`</code>
+          <span className="text-[10px] text-gray-400 dark:text-gray-500">
+            Tip: Type{' '}
+            <code className="bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-gray-600 dark:text-gray-300">
+              @
+            </code>{' '}
+            to mention,{' '}
+            <code className="bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-gray-600 dark:text-gray-300">
+              **bold**
+            </code>
+            ,{' '}
+            <code className="bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-gray-600 dark:text-gray-300">
+              `code`
+            </code>
           </span>
           <button
             type="submit"

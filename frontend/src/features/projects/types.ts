@@ -36,4 +36,21 @@ export type ProjectAnalytics = {
     email: string
     count: number
   }[]
+  timeTracking?: {
+    totalEstimatedMinutes: number
+    totalLoggedMinutes: number
+    tasksWithEstimateCount: number
+    overtimeTasksCount: number
+    timeByMember: {
+      userId: string
+      name: string
+      email: string
+      loggedMinutes: number
+    }[]
+  }
+  subtaskStats?: {
+    totalSubtasks: number
+    completedSubtasks: number
+    completionPercentage: number
+  }
 }
