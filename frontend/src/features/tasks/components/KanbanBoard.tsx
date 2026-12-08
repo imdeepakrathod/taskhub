@@ -521,6 +521,11 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
           projectId={projectId}
           workspaceId={workspaceId}
           members={members}
+          projectTasks={tasks}
+          onSelectTaskId={(nextId) => {
+            const target = tasks.find((t) => t.id === nextId)
+            if (target) setSelectedTask(target)
+          }}
           onClose={() => setSelectedTask(null)}
         />
       )}

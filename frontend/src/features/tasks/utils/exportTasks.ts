@@ -73,6 +73,7 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
     'Estimated Time',
     'Logged Time',
     'Subtasks Progress',
+    'Blocked By',
     'Labels',
     'Created At',
     'Updated At',
@@ -85,6 +86,7 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
     const totalSubtasks = task.subtasks?.length ?? 0
     const completedSubtasks = task.subtasks?.filter((s) => s.completed).length ?? 0
     const subtasksStr = totalSubtasks > 0 ? `${completedSubtasks}/${totalSubtasks}` : ''
+    const blockedByStr = task.blockedBy?.map((d) => d.blockingTask.title).join(', ') ?? ''
 
     return [
       escapeCSVValue(task.id),
@@ -98,6 +100,7 @@ export function exportTasksToCSV(tasks: Task[], projectName: string): void {
       escapeCSVValue(task.estimatedMinutes ? formatMinutes(task.estimatedMinutes) : ''),
       escapeCSVValue(formatMinutes(totalLogged)),
       escapeCSVValue(subtasksStr),
+      escapeCSVValue(blockedByStr),
       escapeCSVValue(labelsStr),
       escapeCSVValue(new Date(task.createdAt).toLocaleString()),
       escapeCSVValue(new Date(task.updatedAt).toLocaleString()),
@@ -140,6 +143,12 @@ export function exportTasksToJSON(tasks: Task[], projectName: string): void {
         total: task.subtasks?.length ?? 0,
         completed: task.subtasks?.filter((s) => s.completed).length ?? 0,
       },
+      blockedBy:
+        task.blockedBy?.map((d) => ({
+          id: d.blockingTask.id,
+          title: d.blockingTask.title,
+          status: d.blockingTask.status,
+        })) ?? [],
       labels:
         task.taskLabels?.map((tl) => ({
           id: tl.label.id,

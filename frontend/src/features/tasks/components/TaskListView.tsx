@@ -83,6 +83,19 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                     <span className="truncate hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                       {task.title}
                     </span>
+                    {task.status !== 'DONE' &&
+                      task.blockedBy &&
+                      task.blockedBy.some((dep) => dep.blockingTask.status !== 'DONE') && (
+                        <span
+                          title={`Blocked by ${task.blockedBy
+                            .filter((d) => d.blockingTask.status !== 'DONE')
+                            .map((d) => d.blockingTask.title)
+                            .join(', ')}`}
+                          className="shrink-0 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300"
+                        >
+                          ⛔ Blocked
+                        </span>
+                      )}
                     {task.subtasks && task.subtasks.length > 0 && (
                       <span
                         className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${

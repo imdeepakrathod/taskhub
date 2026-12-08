@@ -144,6 +144,8 @@ model Task {
   attachments Attachment[]
   worklogs    Worklog[]
   subtasks    Subtask[]
+  blockedBy   TaskDependency[] @relation("TaskBlockedBy")
+  blocking    TaskDependency[] @relation("TaskBlocking")
 
   @@index([projectId, status])
   @@index([assigneeId])
@@ -203,6 +205,23 @@ model Subtask {
 
   @@index([taskId, position])
   @@map("subtasks")
+}
+
+// ─── Task Dependencies (DAG) ─────────────────────────
+
+model TaskDependency {
+  id             String   @id @default(uuid()) @db.Uuid
+  taskId         String   @map("task_id") @db.Uuid
+  blockingTaskId String   @map("blocking_task_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  task         Task @relation("TaskBlockedBy", fields: [taskId], references: [id], onDelete: Cascade)
+  blockingTask Task @relation("TaskBlocking", fields: [blockingTaskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, blockingTaskId])
+  @@index([taskId])
+  @@index([blockingTaskId])
+  @@map("task_dependencies")
 }
 
 // ─── Labels & TaskLabels ─────────────────────────────
