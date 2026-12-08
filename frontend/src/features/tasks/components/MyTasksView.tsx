@@ -180,6 +180,13 @@ export function MyTasksView({ workspaceId, onSelectTask }: MyTasksViewProps) {
                       >
                         {task.title}
                       </span>
+                      {task.status !== 'DONE' &&
+                        task.blockedBy &&
+                        task.blockedBy.some((dep) => dep.blockingTask.status !== 'DONE') && (
+                          <span className="shrink-0 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
+                            ⛔ Blocked
+                          </span>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">

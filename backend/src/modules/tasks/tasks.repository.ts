@@ -74,6 +74,19 @@ const taskSelect = {
       completed: true,
     },
   },
+  blockedBy: {
+    select: {
+      id: true,
+      blockingTaskId: true,
+      blockingTask: {
+        select: {
+          id: true,
+          title: true,
+          status: true,
+        },
+      },
+    },
+  },
 }
 
 export async function getNextTaskPosition(projectId: string): Promise<number> {
@@ -167,6 +180,19 @@ export async function findMyTasksInWorkspace(workspaceId: string, userId: string
         select: {
           id: true,
           completed: true,
+        },
+      },
+      blockedBy: {
+        select: {
+          id: true,
+          blockingTaskId: true,
+          blockingTask: {
+            select: {
+              id: true,
+              title: true,
+              status: true,
+            },
+          },
         },
       },
     },

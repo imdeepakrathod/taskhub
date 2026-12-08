@@ -52,6 +52,7 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
     totalLogged > 0
   const totalSubtasks = task.subtasks?.length ?? 0
   const completedSubtasks = task.subtasks?.filter((s) => s.completed).length ?? 0
+  const activeBlockers = task.blockedBy?.filter((dep) => dep.blockingTask.status !== 'DONE') ?? []
 
   return (
     <div
@@ -96,10 +97,19 @@ export function TaskCard({ task, onStatusChange, onDelete, onClick }: TaskCardPr
         </div>
       )}
 
-      {/* Due Date Badge */}
-      {task.dueDate && (
-        <div className="mt-2">
-          <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
+      {/* Due Date Badge & Blocker Warning */}
+      {(task.dueDate || (!isDone && activeBlockers.length > 0)) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {task.dueDate && <DueDateBadge dueDate={task.dueDate} isDone={isDone} />}
+          {!isDone && activeBlockers.length > 0 && (
+            <span
+              title={`Blocked by: ${activeBlockers.map((b) => b.blockingTask.title).join(', ')}`}
+              className="inline-flex items-center gap-1 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300"
+            >
+              <span>⛔</span>
+              <span>Blocked ({activeBlockers.length})</span>
+            </span>
+          )}
         </div>
       )}
 

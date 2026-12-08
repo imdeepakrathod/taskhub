@@ -34,6 +34,31 @@ export type Task = {
     id: string
     completed: boolean
   }[]
+  blockedBy?: {
+    id: string
+    blockingTaskId: string
+    blockingTask: {
+      id: string
+      title: string
+      status: TaskStatus
+    }
+  }[]
+}
+
+export type TaskDependencyItem = {
+  dependencyId: string
+  task: {
+    id: string
+    title: string
+    status: TaskStatus
+    priority: TaskPriority
+  }
+  createdAt: string
+}
+
+export type TaskDependenciesResponse = {
+  blockedBy: TaskDependencyItem[]
+  blocking: TaskDependencyItem[]
 }
 
 export type Subtask = {

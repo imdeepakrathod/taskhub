@@ -6,6 +6,7 @@ import type { Member } from '../../members/types'
 import { useTaskMutations } from '../hooks/useTaskMutations'
 import type { Task, TaskPriority, TaskStatus } from '../types'
 import { DueDateBadge } from './DueDateBadge'
+import { TaskDependenciesSection } from './TaskDependenciesSection'
 import { TaskSubtasksSection } from './TaskSubtasksSection'
 import { TaskWorklogsSection } from './TaskWorklogsSection'
 
@@ -36,6 +37,8 @@ type TaskDetailPanelProps = {
   projectId: string
   workspaceId: string
   members: Member[]
+  projectTasks?: Task[]
+  onSelectTaskId?: (taskId: string) => void
   onClose: () => void
 }
 
@@ -44,6 +47,8 @@ export function TaskDetailPanel({
   projectId,
   workspaceId,
   members,
+  projectTasks = [],
+  onSelectTaskId,
   onClose,
 }: TaskDetailPanelProps) {
   const { user } = useAuth()
@@ -274,6 +279,15 @@ export function TaskDetailPanel({
           {/* Subtasks / Checklist Section */}
           <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <TaskSubtasksSection taskId={task.id} projectId={projectId} />
+          </div>
+          {/* Dependencies Section */}
+          <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
+            <TaskDependenciesSection
+              taskId={task.id}
+              projectId={projectId}
+              projectTasks={projectTasks}
+              onSelectTaskId={onSelectTaskId}
+            />
           </div>
           <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <AttachmentList taskId={task.id} currentUserId={user?.id ?? ''} />

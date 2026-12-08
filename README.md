@@ -118,6 +118,12 @@
 - **Time Budget & Contributor Tracking:** Displays total estimated vs logged hours, budget utilization bars, overtime task alerts, and logged time breakdowns per contributor.
 - **Checklist Velocity:** Aggregates subtask checklist completion rates across the entire project.
 
+### 🔗 Task Dependencies & DFS Cycle Detection
+
+- **Directed Acyclic Graph (DAG) Validation:** Backend Depth-First Search (`O(V + E)`) prevents direct and transitive circular dependency loops (`400 CIRCULAR_DEPENDENCY`), self-dependencies, and cross-project links while supporting diamond DAGs.
+- **Blocker Indicators Across Views:** Displays `⛔ Blocked` warning badges on Kanban cards, List rows, and My Tasks until prerequisite tasks reach `DONE`.
+- **1-Click Dependency Navigation:** Bidirectional `Blocked By` and `Blocking` lists inside the task drawer allow linking prerequisites, jumping straight to linked tasks, and real-time Socket.IO synchronization.
+
 ---
 
 ## 🏗️ System Architecture

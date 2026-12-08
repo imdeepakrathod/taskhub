@@ -88,11 +88,30 @@ export function useProjectSocket(projectId: string, workspaceId: string) {
       })
     }
 
+    const onDependencyUpdated = ({
+      taskId,
+      blockingTaskId,
+    }: {
+      taskId: string
+      blockingTaskId: string
+    }) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dependencies.byTask(taskId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dependencies.byTask(blockingTaskId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.tasks.byProject(projectId),
+      })
+    }
+
     socket.on('task:attachment:created', onAttachmentCreated)
     socket.on('task:attachment:deleted', onAttachmentDeleted)
     socket.on('task:subtask_created', onSubtaskChanged)
     socket.on('task:subtask_updated', onSubtaskChanged)
     socket.on('task:subtask_deleted', onSubtaskChanged)
+    socket.on('task:dependency_updated', onDependencyUpdated)
     socket.on('task:created', onTaskCreated)
     socket.on('task:updated', onTaskUpdated)
     socket.on('task:deleted', onTaskDeleted)
@@ -109,6 +128,7 @@ export function useProjectSocket(projectId: string, workspaceId: string) {
       socket.off('task:subtask_created', onSubtaskChanged)
       socket.off('task:subtask_updated', onSubtaskChanged)
       socket.off('task:subtask_deleted', onSubtaskChanged)
+      socket.off('task:dependency_updated', onDependencyUpdated)
     }
   }, [projectId, workspaceId, queryClient])
 
