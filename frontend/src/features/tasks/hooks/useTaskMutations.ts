@@ -9,8 +9,13 @@ export function useTaskMutations(projectId: string) {
   const projectTasksQueryKey = queryKeys.tasks.byProject(projectId)
 
   const invalidate = () => {
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: projectTasksQueryKey,
+    })
+    void queryClient.invalidateQueries({
+      predicate: (query) =>
+        (query.queryKey[0] === 'workspaces' && query.queryKey[2] === 'overview') ||
+        (query.queryKey[0] === 'activity' && query.queryKey[1] === 'workspace'),
     })
   }
 

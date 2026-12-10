@@ -1,11 +1,19 @@
 import { api } from '../../../lib/axios'
 import type { ApiSuccess } from '../../auth/types'
-import type { CreateWorkspaceInput, Workspace } from '../types'
+import type { CreateWorkspaceInput, Workspace, WorkspaceOverview } from '../types'
 
 export async function fetchWorkspaces(): Promise<Workspace[]> {
   const response = await api.get<ApiSuccess<{ workspaces: Workspace[] }>>('/workspaces')
 
   return response.data.data.workspaces
+}
+
+export async function fetchWorkspaceOverview(workspaceId: string): Promise<WorkspaceOverview> {
+  const response = await api.get<ApiSuccess<{ overview: WorkspaceOverview }>>(
+    `/workspaces/${workspaceId}/overview`,
+  )
+
+  return response.data.data.overview
 }
 
 export async function createWorkspace(input: CreateWorkspaceInput): Promise<Workspace> {

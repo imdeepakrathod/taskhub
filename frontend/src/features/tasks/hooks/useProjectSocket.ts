@@ -30,42 +30,42 @@ export function useProjectSocket(projectId: string, workspaceId: string) {
 
     // ── Real-Time Event Handlers ─────────────────────────
 
+    const invalidateAnalyticsAndActivity = () => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.projects.analytics(workspaceId, projectId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.activity.byProject(projectId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.workspaces.overview(workspaceId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.activity.byWorkspace(workspaceId),
+      })
+    }
+
     const onTaskCreated = (newTask: Task) => {
       queryClient.setQueryData<Task[]>(queryKeys.tasks.byProject(projectId), (oldTasks = []) => {
         if (oldTasks.some((t) => t.id === newTask.id)) return oldTasks
 
         return [newTask, ...oldTasks]
       })
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.projects.analytics(workspaceId, projectId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.activity.byProject(projectId),
-      })
+      invalidateAnalyticsAndActivity()
     }
 
     const onTaskUpdated = (updatedTask: Task) => {
       queryClient.setQueryData<Task[]>(queryKeys.tasks.byProject(projectId), (oldTasks = []) =>
         oldTasks.map((t) => (t.id === updatedTask.id ? { ...t, ...updatedTask } : t)),
       )
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.projects.analytics(workspaceId, projectId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.activity.byProject(projectId),
-      })
+      invalidateAnalyticsAndActivity()
     }
 
     const onTaskDeleted = ({ taskId }: { taskId: string }) => {
       queryClient.setQueryData<Task[]>(queryKeys.tasks.byProject(projectId), (oldTasks = []) =>
         oldTasks.filter((t) => t.id !== taskId),
       )
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.projects.analytics(workspaceId, projectId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.activity.byProject(projectId),
-      })
+      invalidateAnalyticsAndActivity()
     }
     const onAttachmentCreated = ({ taskId }: { taskId: string }) => {
       void queryClient.invalidateQueries({
@@ -86,6 +86,7 @@ export function useProjectSocket(projectId: string, workspaceId: string) {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.tasks.byProject(projectId),
       })
+      invalidateAnalyticsAndActivity()
     }
 
     const onDependencyUpdated = ({
@@ -104,6 +105,7 @@ export function useProjectSocket(projectId: string, workspaceId: string) {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.tasks.byProject(projectId),
       })
+      invalidateAnalyticsAndActivity()
     }
 
     socket.on('task:attachment:created', onAttachmentCreated)

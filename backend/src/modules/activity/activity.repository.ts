@@ -8,8 +8,15 @@ const activitySelect = {
   action: true,
   entityType: true,
   entityId: true,
+  projectId: true,
   metadata: true,
   createdAt: true,
+  project: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
   actor: {
     select: {
       id: true,

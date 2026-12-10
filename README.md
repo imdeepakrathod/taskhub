@@ -124,6 +124,11 @@
 - **Blocker Indicators Across Views:** Displays `⛔ Blocked` warning badges on Kanban cards, List rows, and My Tasks until prerequisite tasks reach `DONE`.
 - **1-Click Dependency Navigation:** Bidirectional `Blocked By` and `Blocking` lists inside the task drawer allow linking prerequisites, jumping straight to linked tasks, and real-time Socket.IO synchronization.
 
+### 🏠 Workspace Overview & Global Activity Hub
+
+- **Executive Command Center (`Overview`):** Workspace-wide real-time KPIs aggregating open/completed/overdue tasks, blocked tasks, total logged hours, and per-project health progress bars in parallel PostgreSQL queries.
+- **Global Audit Stream (`Activity`):** Cross-project workspace audit timeline (`GET /api/v1/workspaces/:id/activity`) enriched with project badges, searchable by actor/task/project, and filterable by event category.
+
 ---
 
 ## 🏗️ System Architecture

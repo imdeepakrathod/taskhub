@@ -1,4 +1,7 @@
 export * from './api/activityApi'
+export * from './components/ActivityFeedList'
 export * from './components/ActivityTimeline'
+export * from './components/WorkspaceActivityView'
 export * from './hooks/useProjectActivity'
+export * from './hooks/useWorkspaceActivity'
 export * from './types'
