@@ -7,7 +7,7 @@ import { CreateWorkspaceModal, WorkspaceSettingsModal } from '../../features/wor
 import type { Workspace } from '../../features/workspaces/types'
 import { NotificationBell } from '../../features/notifications'
 import { ThemeToggle } from '../common/ThemeToggle'
-export type AppView = 'projects' | 'team' | 'my-tasks' | 'labels'
+export type AppView = 'overview' | 'projects' | 'team' | 'my-tasks' | 'labels' | 'activity'
 
 type AppLayoutProps = {
   workspaces: Workspace[]
@@ -153,6 +153,19 @@ export function AppLayout({
           <nav className="px-3 py-2 space-y-1 text-sm font-medium">
             <button
               type="button"
+              onClick={() => onNavigate('overview')}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition cursor-pointer ${
+                activeView === 'overview'
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-semibold'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <span>🏠</span>
+              <span>Overview</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => onNavigate('projects')}
               className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition cursor-pointer ${
                 activeView === 'projects' && !activeProject
@@ -162,19 +175,6 @@ export function AppLayout({
             >
               <span>📁</span>
               <span>All Projects</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('team')}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition cursor-pointer ${
-                activeView === 'team'
-                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-semibold'
-                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
-              }`}
-            >
-              <span>👥</span>
-              <span>Team</span>
             </button>
 
             {/* 🎯 My Tasks Link */}
@@ -203,6 +203,33 @@ export function AppLayout({
             >
               <span>🏷️</span>
               <span>Labels</span>
+            </button>
+
+            {/* 🕒 Workspace Activity Link */}
+            <button
+              type="button"
+              onClick={() => onNavigate('activity')}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition cursor-pointer ${
+                activeView === 'activity'
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-semibold'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <span>🕒</span>
+              <span>Activity</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('team')}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition cursor-pointer ${
+                activeView === 'team'
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-semibold'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <span>👥</span>
+              <span>Team</span>
             </button>
           </nav>
 
@@ -323,6 +350,13 @@ export function AppLayout({
               </>
             )}
 
+            {activeView === 'overview' && (
+              <>
+                <span>/</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">Overview</span>
+              </>
+            )}
+
             {activeView === 'team' && (
               <>
                 <span>/</span>
@@ -341,6 +375,13 @@ export function AppLayout({
               <>
                 <span>/</span>
                 <span className="font-semibold text-gray-900 dark:text-gray-100">Labels</span>
+              </>
+            )}
+
+            {activeView === 'activity' && (
+              <>
+                <span>/</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">Activity</span>
               </>
             )}
           </div>

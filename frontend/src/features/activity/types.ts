@@ -12,8 +12,13 @@ export type ActivityLog = {
   action: ActivityAction
   entityType: string
   entityId: string
+  projectId?: string | null
   metadata: Record<string, unknown> | null
   createdAt: string
+  project?: {
+    id: string
+    name: string
+  } | null
   actor: {
     id: string
     name: string

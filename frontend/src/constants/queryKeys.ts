@@ -1,6 +1,7 @@
 export const queryKeys = {
   workspaces: {
     all: ['workspaces'] as const,
+    overview: (workspaceId: string) => ['workspaces', workspaceId, 'overview'] as const,
   },
   projects: {
     all: ['projects'] as const,

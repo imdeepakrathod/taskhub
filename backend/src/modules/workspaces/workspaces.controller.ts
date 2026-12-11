@@ -5,6 +5,7 @@ import { UnauthorizedError } from '../../common/errors/httpErrors.js'
 import type { CreateWorkspaceInput, UpdateWorkspaceInput } from './workspaces.schema.js'
 import {
   createWorkspace,
+  getWorkspaceOverview,
   listUserWorkspaces,
   removeWorkspace,
   updateWorkspace,
@@ -74,4 +75,17 @@ export async function deleteWorkspaceController(req: Request, res: Response): Pr
   await removeWorkspace(workspaceId)
 
   res.status(204).send()
+}
+
+export async function getWorkspaceOverviewController(req: Request, res: Response): Promise<void> {
+  if (!req.membership) {
+    throw new UnauthorizedError('Authentication required', 'UNAUTHENTICATED')
+  }
+
+  const overview = await getWorkspaceOverview(req.membership.workspaceId)
+
+  res.status(200).json({
+    status: 'success',
+    data: { overview },
+  })
 }

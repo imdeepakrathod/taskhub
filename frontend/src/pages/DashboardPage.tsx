@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { AppLayout, type AppView } from '../components/layout/AppLayout'
+import { WorkspaceActivityView } from '../features/activity'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { LabelsManagerView } from '../features/labels'
 import { MembersList } from '../features/members'
@@ -9,14 +10,14 @@ import { useProjects } from '../features/projects/hooks/useProjects'
 import type { Project } from '../features/projects/types'
 import { KanbanBoard } from '../features/tasks'
 import { MyTasksView } from '../features/tasks/components/MyTasksView'
-import { useWorkspaces } from '../features/workspaces'
+import { WorkspaceOverviewView, useWorkspaces } from '../features/workspaces'
 
 export function DashboardPage() {
   const { user } = useAuth()
   const { data: workspaces = [], isLoading, isError } = useWorkspaces()
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
-  const [activeView, setActiveView] = useState<AppView>('projects')
+  const [activeView, setActiveView] = useState<AppView>('overview')
   const [showCreateProject, setShowCreateProject] = useState(false)
 
   // Declare activeWorkspace FIRST so hooks receive correct workspaceId
@@ -53,6 +54,13 @@ export function DashboardPage() {
     )
   }
 
+  const openProjectById = (projectId: string, fallbackName = 'Project') => {
+    const project =
+      projects.find((p) => p.id === projectId) ?? ({ id: projectId, name: fallbackName } as Project)
+    setSelectedProject(project)
+    setActiveView('projects')
+  }
+
   const renderContent = () => {
     if (!activeWorkspace) {
       return (
@@ -64,6 +72,24 @@ export function DashboardPage() {
             Create or select a workspace from the sidebar to view its projects.
           </p>
         </div>
+      )
+    }
+
+    if (activeView === 'overview') {
+      return (
+        <WorkspaceOverviewView
+          workspaceId={activeWorkspace.id}
+          workspaceName={activeWorkspace.name}
+          onOpenProject={openProjectById}
+          onOpenCreateProject={() => setShowCreateProject(true)}
+          onNavigateView={(view) => handleNavigate(view)}
+        />
+      )
+    }
+
+    if (activeView === 'activity') {
+      return (
+        <WorkspaceActivityView workspaceId={activeWorkspace.id} onSelectProject={openProjectById} />
       )
     }
 
@@ -86,13 +112,7 @@ export function DashboardPage() {
       return (
         <MyTasksView
           workspaceId={activeWorkspace.id}
-          onSelectTask={(task) => {
-            const project =
-              projects.find((p) => p.id === task.projectId) ??
-              ({ id: task.projectId, name: 'Project' } as Project)
-            setSelectedProject(project)
-            setActiveView('projects')
-          }}
+          onSelectTask={(task) => openProjectById(task.projectId)}
         />
       )
     }

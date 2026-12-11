@@ -8,6 +8,7 @@ import { validateBody } from '../../middlewares/validate.js'
 import {
   createWorkspaceController,
   deleteWorkspaceController,
+  getWorkspaceOverviewController,
   listWorkspacesController,
   updateWorkspaceController,
 } from './workspaces.controller.js'
@@ -23,6 +24,13 @@ workspacesRouter.post(
 )
 
 workspacesRouter.get('/', authenticate, asyncHandler(listWorkspacesController))
+
+workspacesRouter.get(
+  '/:workspaceId/overview',
+  authenticate,
+  authorizeWorkspaceMember(),
+  asyncHandler(getWorkspaceOverviewController),
+)
 
 // OWNER & ADMIN can rename workspace
 workspacesRouter.patch(
