@@ -4,9 +4,10 @@ import { ActivityFeedList } from './ActivityFeedList'
 type ActivityTimelineProps = {
   projectId: string
   projectName: string
+  onSelectTask?: (taskId: string) => void
 }
 
-export function ActivityTimeline({ projectId, projectName }: ActivityTimelineProps) {
+export function ActivityTimeline({ projectId, projectName, onSelectTask }: ActivityTimelineProps) {
   const { data: activities = [], isLoading, error } = useProjectActivity(projectId)
 
   if (isLoading) {
@@ -40,7 +41,11 @@ export function ActivityTimeline({ projectId, projectName }: ActivityTimelinePro
           No activity recorded yet for this project.
         </div>
       ) : (
-        <ActivityFeedList activities={activities} />
+        <ActivityFeedList
+          activities={activities}
+          fallbackProjectId={projectId}
+          onSelectTask={onSelectTask ? (_, taskId) => onSelectTask(taskId) : undefined}
+        />
       )}
     </div>
   )

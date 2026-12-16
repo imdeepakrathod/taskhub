@@ -6,20 +6,13 @@ import { getAuthErrorMessage } from '../features/auth/api/getAuthErrorMessage'
 import { AuthLayout } from '../features/auth/components/AuthLayout'
 import { useLogin } from '../features/auth/hooks/useLogin'
 import { loginSchema, type LoginFormValues } from '../features/auth/schemas/authSchemas'
-
-type LoginLocationState = {
-  from?: {
-    pathname?: string
-  }
-  registrationSuccess?: boolean
-  email?: string
-}
+import { getAuthRedirectPath, type AuthLocationState } from '../features/auth/utils/redirectTarget'
 
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const locationState = location.state as LoginLocationState | null
+  const locationState = location.state as AuthLocationState | null
 
   const loginMutation = useLogin()
 
@@ -39,9 +32,7 @@ export function LoginPage() {
     try {
       await loginMutation.mutateAsync(values)
 
-      const destination = locationState?.from?.pathname ?? '/dashboard'
-
-      navigate(destination, {
+      navigate(getAuthRedirectPath(locationState?.from), {
         replace: true,
       })
     } catch {
@@ -55,7 +46,13 @@ export function LoginPage() {
       description="Sign in to continue to your workspaces."
       footer={
         <p>
-          Don&apos;t have an account? <Link to="/register">Create one</Link>
+          Don&apos;t have an account?{' '}
+          <Link
+            to="/register"
+            state={locationState?.from ? { from: locationState.from } : undefined}
+          >
+            Create one
+          </Link>
         </p>
       }
     >

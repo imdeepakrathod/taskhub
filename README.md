@@ -129,6 +129,12 @@
 - **Executive Command Center (`Overview`):** Workspace-wide real-time KPIs aggregating open/completed/overdue tasks, blocked tasks, total logged hours, and per-project health progress bars in parallel PostgreSQL queries.
 - **Global Audit Stream (`Activity`):** Cross-project workspace audit timeline (`GET /api/v1/workspaces/:id/activity`) enriched with project badges, searchable by actor/task/project, and filterable by event category.
 
+### 🔗 URL Deep-Linking & Route-Based Code Splitting
+
+- **Refresh-Safe Nested Workspace Routing:** Workspace navigation (`/w/:workspaceId/overview`, `/projects/:projectId?task=:taskId`, `tab`, `view`) persists across page reloads, browser history navigation, and unauthenticated redirects.
+- **1-Click Shareable Task Links:** Copyable deep links from task drawers plus direct task jumps across Global Search (`Ctrl+K`), My Tasks, and Activity feeds.
+- **On-Demand Bundle Splitting:** `React.lazy` + `Suspense` splits route pages, workspace views, board switchers, and heavy detail drawers into separate async Vite chunks.
+
 ---
 
 ## 🏗️ System Architecture

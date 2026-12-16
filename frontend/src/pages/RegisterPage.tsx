@@ -1,14 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { getAuthErrorMessage } from '../features/auth/api/getAuthErrorMessage'
 import { AuthLayout } from '../features/auth/components/AuthLayout'
 import { useRegister } from '../features/auth/hooks/useRegister'
 import { registerSchema, type RegisterFormValues } from '../features/auth/schemas/authSchemas'
+import type { AuthLocationState } from '../features/auth/utils/redirectTarget'
 
 export function RegisterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const locationState = location.state as AuthLocationState | null
   const registerMutation = useRegister()
 
   const {
@@ -31,6 +34,7 @@ export function RegisterPage() {
       navigate('/login', {
         replace: true,
         state: {
+          from: locationState?.from,
           registrationSuccess: true,
           email: values.email.trim().toLowerCase(),
         },
@@ -46,7 +50,10 @@ export function RegisterPage() {
       description="Start managing your projects and tasks in one place."
       footer={
         <p>
-          Already have an account? <Link to="/login">Sign in</Link>
+          Already have an account?{' '}
+          <Link to="/login" state={locationState?.from ? { from: locationState.from } : undefined}>
+            Sign in
+          </Link>
         </p>
       }
     >
