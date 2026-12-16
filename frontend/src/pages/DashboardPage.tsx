@@ -1,39 +1,132 @@
-import { useState } from 'react'
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { AppLayout, type AppView } from '../components/layout/AppLayout'
-import { WorkspaceActivityView } from '../features/activity'
 import { useAuth } from '../features/auth/hooks/useAuth'
-import { LabelsManagerView } from '../features/labels'
-import { MembersList } from '../features/members'
-import { CreateProjectModal, ProjectList } from '../features/projects'
+import { CreateProjectModal } from '../features/projects/components/CreateProjectModal'
 import { useProjects } from '../features/projects/hooks/useProjects'
-import type { Project } from '../features/projects/types'
-import { KanbanBoard } from '../features/tasks'
-import { MyTasksView } from '../features/tasks/components/MyTasksView'
-import { WorkspaceOverviewView, useWorkspaces } from '../features/workspaces'
+import { useWorkspaces } from '../features/workspaces/hooks/useWorkspaces'
+
+const WorkspaceOverviewView = lazy(() =>
+  import('../features/workspaces/components/WorkspaceOverviewView').then((m) => ({
+    default: m.WorkspaceOverviewView,
+  })),
+)
+const WorkspaceActivityView = lazy(() =>
+  import('../features/activity/components/WorkspaceActivityView').then((m) => ({
+    default: m.WorkspaceActivityView,
+  })),
+)
+const MembersList = lazy(() =>
+  import('../features/members/components/MembersList').then((m) => ({ default: m.MembersList })),
+)
+const LabelsManagerView = lazy(() =>
+  import('../features/labels/components/LabelsManagerView').then((m) => ({
+    default: m.LabelsManagerView,
+  })),
+)
+const MyTasksView = lazy(() =>
+  import('../features/tasks/components/MyTasksView').then((m) => ({ default: m.MyTasksView })),
+)
+const ProjectList = lazy(() =>
+  import('../features/projects/components/ProjectList').then((m) => ({ default: m.ProjectList })),
+)
+const KanbanBoard = lazy(() =>
+  import('../features/tasks/components/KanbanBoard').then((m) => ({ default: m.KanbanBoard })),
+)
+
+const LAST_WORKSPACE_KEY = 'taskhub_active_workspace_id'
+
+function getStoredWorkspaceId(): string | null {
+  try {
+    return localStorage.getItem(LAST_WORKSPACE_KEY)
+  } catch {
+    return null
+  }
+}
+
+function saveStoredWorkspaceId(workspaceId: string) {
+  try {
+    localStorage.setItem(LAST_WORKSPACE_KEY, workspaceId)
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
+
+const VALID_VIEWS = new Set<AppView>([
+  'overview',
+  'projects',
+  'my-tasks',
+  'labels',
+  'activity',
+  'team',
+])
+
+function resolveViewFromPath(pathname: string, projectId?: string): AppView {
+  if (projectId) return 'projects'
+  const segment = pathname.split('/').filter(Boolean).pop()
+  if (segment && VALID_VIEWS.has(segment as AppView)) {
+    return segment as AppView
+  }
+  return 'overview'
+}
+
+function ViewLoader({ label = 'Loading view...' }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center py-16 text-sm font-medium text-gray-500 dark:text-gray-400">
+      {label}
+    </div>
+  )
+}
+
+function withViewSuspense(node: ReactNode, label?: string) {
+  return <Suspense fallback={<ViewLoader label={label} />}>{node}</Suspense>
+}
 
 export function DashboardPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { workspaceId: routeWorkspaceId, projectId: routeProjectId } = useParams<{
+    workspaceId?: string
+    projectId?: string
+  }>()
+
   const { data: workspaces = [], isLoading, isError } = useWorkspaces()
-  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null)
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
-  const [activeView, setActiveView] = useState<AppView>('overview')
   const [showCreateProject, setShowCreateProject] = useState(false)
 
-  // Declare activeWorkspace FIRST so hooks receive correct workspaceId
-  const activeWorkspace =
-    workspaces.find((w) => w.id === selectedWorkspaceId) ?? workspaces[0] ?? null
+  const activeWorkspace = routeWorkspaceId
+    ? (workspaces.find((w) => w.id === routeWorkspaceId) ?? null)
+    : null
 
-  const { data: projects = [] } = useProjects(activeWorkspace?.id ?? '')
+  const activeView = resolveViewFromPath(location.pathname, routeProjectId)
+  const { data: projects = [], isLoading: projectsLoading } = useProjects(activeWorkspace?.id ?? '')
 
-  const handleSelectWorkspace = (id: string) => {
-    setSelectedWorkspaceId(id)
-    setSelectedProject(null)
+  useEffect(() => {
+    if (activeWorkspace) {
+      saveStoredWorkspaceId(activeWorkspace.id)
+    }
+  }, [activeWorkspace])
+
+  const selectedProject =
+    routeProjectId && activeWorkspace
+      ? (projects.find((p) => p.id === routeProjectId) ?? null)
+      : null
+
+  const navigateToWorkspace = (id: string) => {
+    saveStoredWorkspaceId(id)
+    navigate(`/w/${id}/overview`)
   }
 
-  const handleNavigate = (view: AppView) => {
-    setActiveView(view)
-    setSelectedProject(null) // Reset project when switching views
+  const navigateToView = (view: AppView) => {
+    if (!activeWorkspace) return
+    navigate(`/w/${activeWorkspace.id}/${view}`)
+  }
+
+  const navigateToProject = (projectId: string, taskId?: string) => {
+    if (!activeWorkspace) return
+    const base = `/w/${activeWorkspace.id}/projects/${projectId}`
+    navigate(taskId ? `${base}?task=${encodeURIComponent(taskId)}` : base)
   }
 
   if (isLoading) {
@@ -54,11 +147,38 @@ export function DashboardPage() {
     )
   }
 
-  const openProjectById = (projectId: string, fallbackName = 'Project') => {
-    const project =
-      projects.find((p) => p.id === projectId) ?? ({ id: projectId, name: fallbackName } as Project)
-    setSelectedProject(project)
-    setActiveView('projects')
+  // Redirect /dashboard directly to the user's preferred/default workspace URL
+  if (!routeWorkspaceId && workspaces.length > 0) {
+    const storedId = getStoredWorkspaceId()
+    const target = workspaces.find((w) => w.id === storedId) ?? workspaces[0]
+    return <Navigate to={`/w/${target.id}/overview`} replace />
+  }
+
+  // If URL specifies a deleted or inaccessible workspaceId when other workspaces exist
+  if (routeWorkspaceId && !activeWorkspace) {
+    if (workspaces.length === 0) {
+      return <Navigate to="/dashboard" replace />
+    }
+
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950 p-6">
+        <div className="max-w-md rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-8 text-center shadow-sm space-y-4">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+            Workspace not found
+          </h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            This workspace either does not exist or you no longer have access to it.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate(`/w/${workspaces[0].id}/overview`, { replace: true })}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition cursor-pointer"
+          >
+            Go to {workspaces[0].name}
+          </button>
+        </div>
+      </div>
+    )
   }
 
   const renderContent = () => {
@@ -76,64 +196,102 @@ export function DashboardPage() {
     }
 
     if (activeView === 'overview') {
-      return (
+      return withViewSuspense(
         <WorkspaceOverviewView
           workspaceId={activeWorkspace.id}
           workspaceName={activeWorkspace.name}
-          onOpenProject={openProjectById}
+          onOpenProject={(projId) => navigateToProject(projId)}
+          onSelectTask={(projId, taskId) => navigateToProject(projId, taskId)}
           onOpenCreateProject={() => setShowCreateProject(true)}
-          onNavigateView={(view) => handleNavigate(view)}
-        />
+          onNavigateView={(view) => navigateToView(view)}
+        />,
+        'Loading overview...',
       )
     }
 
     if (activeView === 'activity') {
-      return (
-        <WorkspaceActivityView workspaceId={activeWorkspace.id} onSelectProject={openProjectById} />
+      return withViewSuspense(
+        <WorkspaceActivityView
+          workspaceId={activeWorkspace.id}
+          onSelectProject={(projId) => navigateToProject(projId)}
+          onSelectTask={(projId, taskId) => navigateToProject(projId, taskId)}
+        />,
+        'Loading activity...',
       )
     }
 
     if (activeView === 'team') {
-      return (
+      return withViewSuspense(
         <MembersList
           workspaceId={activeWorkspace.id}
           currentUserRole={activeWorkspace.role}
           currentUserId={user?.id ?? ''}
-        />
+        />,
+        'Loading team...',
       )
     }
 
     if (activeView === 'labels') {
-      return <LabelsManagerView workspaceId={activeWorkspace.id} />
-    }
-
-    // 🎯 My Tasks View
-    if (activeView === 'my-tasks') {
-      return (
-        <MyTasksView
-          workspaceId={activeWorkspace.id}
-          onSelectTask={(task) => openProjectById(task.projectId)}
-        />
+      return withViewSuspense(
+        <LabelsManagerView workspaceId={activeWorkspace.id} />,
+        'Loading labels...',
       )
     }
 
-    if (selectedProject) {
-      return (
+    if (activeView === 'my-tasks') {
+      return withViewSuspense(
+        <MyTasksView
+          workspaceId={activeWorkspace.id}
+          onSelectTask={(task) => navigateToProject(task.projectId, task.id)}
+        />,
+        'Loading your tasks...',
+      )
+    }
+
+    if (routeProjectId) {
+      if (projectsLoading) {
+        return <ViewLoader label="Loading project..." />
+      }
+
+      if (!selectedProject) {
+        return (
+          <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-10 text-center space-y-3">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+              Project not found
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              The project in this link was deleted or does not belong to {activeWorkspace.name}.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate(`/w/${activeWorkspace.id}/projects`)}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition cursor-pointer"
+            >
+              Back to All Projects
+            </button>
+          </div>
+        )
+      }
+
+      return withViewSuspense(
         <KanbanBoard
+          key={selectedProject.id}
           projectId={selectedProject.id}
           projectName={selectedProject.name}
           workspaceId={activeWorkspace.id}
-          onBack={() => setSelectedProject(null)}
-        />
+          onBack={() => navigate(`/w/${activeWorkspace.id}/projects`)}
+        />,
+        'Loading board...',
       )
     }
 
-    return (
+    return withViewSuspense(
       <ProjectList
         workspaceId={activeWorkspace.id}
         workspaceName={activeWorkspace.name}
-        onSelectProject={(project) => setSelectedProject(project)}
-      />
+        onSelectProject={(project) => navigateToProject(project.id)}
+      />,
+      'Loading projects...',
     )
   }
 
@@ -145,18 +303,16 @@ export function DashboardPage() {
         activeView={activeView}
         projects={projects}
         activeProject={selectedProject}
-        onSelectWorkspace={handleSelectWorkspace}
-        onNavigate={handleNavigate}
-        onSelectProject={(project) => {
-          setSelectedProject(project)
-          setActiveView('projects')
-        }}
+        onSelectWorkspace={navigateToWorkspace}
+        onNavigate={navigateToView}
+        onSelectProject={(project) => navigateToProject(project.id)}
+        onSelectTask={(task) => navigateToProject(task.projectId, task.id)}
         onOpenCreateProject={() => setShowCreateProject(true)}
+        onNoWorkspacesLeft={() => navigate('/dashboard', { replace: true })}
       >
         {renderContent()}
       </AppLayout>
 
-      {/* Global Quick Create Project Modal (triggered from sidebar '+') */}
       {activeWorkspace && (
         <CreateProjectModal
           isOpen={showCreateProject}

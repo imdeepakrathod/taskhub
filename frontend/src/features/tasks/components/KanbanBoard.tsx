@@ -1,20 +1,36 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
-import { ActivityTimeline } from '../../activity'
-import { ManageLabelsModal, useLabels } from '../../labels'
+import { ManageLabelsModal } from '../../labels/components/ManageLabelsModal'
+import { useLabels } from '../../labels/hooks/useLabels'
 import { useMembers } from '../../members/hooks/useMembers'
-import { ProjectAnalyticsView, ProjectSettingsModal } from '../../projects'
+import { ProjectSettingsModal } from '../../projects/components/ProjectSettingsModal'
 import { useProjectSocket } from '../hooks/useProjectSocket'
 import { useTaskMutations } from '../hooks/useTaskMutations'
 import { useTasks } from '../hooks/useTasks'
-import type { Task, TaskPriority, TaskStatus } from '../types'
+import type { TaskPriority, TaskStatus } from '../types'
 import { formatDueDate } from '../utils/dateUtils'
 import { CreateTaskModal } from './CreateTaskModal'
 import { ExportTasksMenu } from './ExportTasksMenu'
 import { TaskCard } from './TaskCard'
-import { TaskDetailPanel } from './TaskDetailPanel'
-import { TaskListView } from './TaskListView'
-import { TaskCalendarView } from './TaskCalendarView'
+
+const ProjectAnalyticsView = lazy(() =>
+  import('../../projects/components/ProjectAnalyticsView').then((m) => ({
+    default: m.ProjectAnalyticsView,
+  })),
+)
+const ActivityTimeline = lazy(() =>
+  import('../../activity/components/ActivityTimeline').then((m) => ({
+    default: m.ActivityTimeline,
+  })),
+)
+const TaskDetailPanel = lazy(() =>
+  import('./TaskDetailPanel').then((m) => ({ default: m.TaskDetailPanel })),
+)
+const TaskListView = lazy(() => import('./TaskListView').then((m) => ({ default: m.TaskListView })))
+const TaskCalendarView = lazy(() =>
+  import('./TaskCalendarView').then((m) => ({ default: m.TaskCalendarView })),
+)
 
 const COLUMNS: { id: TaskStatus; label: string; dotColor: string }[] = [
   { id: 'TODO', label: 'To Do', dotColor: 'bg-gray-400' },
@@ -35,14 +51,56 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
   const { data: members = [] } = useMembers(workspaceId)
   const { data: labels = [] } = useLabels(workspaceId)
   const { createTask, updateTask, deleteTask } = useTaskMutations(projectId)
+  const [searchParams, setSearchParams] = useSearchParams()
 
   // Real-Time WebSocket Hook
   const { isConnected } = useProjectSocket(projectId, workspaceId)
 
-  // View Mode: 'board', 'analytics', or 'activity'
-  const [activeTab, setActiveTab] = useState<'board' | 'analytics' | 'activity'>('board')
-
+  type BoardTab = 'board' | 'analytics' | 'activity'
   type ActiveView = 'board' | 'list' | 'calendar'
+
+  const rawTab = searchParams.get('tab')
+  const activeTab: BoardTab = rawTab === 'analytics' || rawTab === 'activity' ? rawTab : 'board'
+
+  const rawView = searchParams.get('view')
+  const activeView: ActiveView = rawView === 'list' || rawView === 'calendar' ? rawView : 'board'
+
+  const selectedTaskId = searchParams.get('task')
+  const activeTask = selectedTaskId ? (tasks.find((t) => t.id === selectedTaskId) ?? null) : null
+
+  const setUrlTabAndView = (nextTab: BoardTab, nextView?: ActiveView) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (nextTab === 'board') {
+        next.delete('tab')
+      } else {
+        next.set('tab', nextTab)
+      }
+      if (nextView) {
+        if (nextView === 'board') {
+          next.delete('view')
+        } else {
+          next.set('view', nextView)
+        }
+      }
+      return next
+    })
+  }
+
+  const selectTaskInUrl = (taskId: string | null, replace = false) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (taskId) {
+          next.set('task', taskId)
+        } else {
+          next.delete('task')
+        }
+        return next
+      },
+      { replace },
+    )
+  }
 
   // Filters state
   const [searchQuery, setSearchQuery] = useState('')
@@ -60,8 +118,6 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
   const [modalOpen, setModalOpen] = useState(false)
   const [labelsModalOpen, setLabelsModalOpen] = useState(false)
   const [targetColumn, setTargetColumn] = useState<TaskStatus>('TODO')
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
-  const [activeView, setActiveView] = useState<ActiveView>('board')
 
   // Client-side filtering
   const filteredTasks = useMemo(() => {
@@ -133,8 +189,8 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
   }
 
   const handleDelete = (taskId: string) => {
-    if (selectedTask?.id === taskId) {
-      setSelectedTask(null)
+    if (selectedTaskId === taskId) {
+      selectTaskInUrl(null, true)
     }
     void deleteTask(taskId)
   }
@@ -165,10 +221,6 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
       void updateTask({ taskId, input: { status: targetStatus } })
     }
   }
-
-  const activeTask = selectedTask
-    ? (tasks.find((t) => t.id === selectedTask.id) ?? selectedTask)
-    : null
 
   return (
     <div className="space-y-5">
@@ -210,10 +262,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
             <div className="flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-2xs">
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab('board')
-                  setActiveView('board')
-                }}
+                onClick={() => setUrlTabAndView('board', 'board')}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'board' && activeView === 'board'
                     ? 'bg-indigo-600 text-white shadow-xs'
@@ -224,10 +273,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab('board')
-                  setActiveView('list')
-                }}
+                onClick={() => setUrlTabAndView('board', 'list')}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'board' && activeView === 'list'
                     ? 'bg-indigo-600 text-white shadow-xs'
@@ -238,10 +284,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab('board')
-                  setActiveView('calendar')
-                }}
+                onClick={() => setUrlTabAndView('board', 'calendar')}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'board' && activeView === 'calendar'
                     ? 'bg-indigo-600 text-white shadow-xs'
@@ -256,7 +299,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
             <div className="flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-2xs">
               <button
                 type="button"
-                onClick={() => setActiveTab('analytics')}
+                onClick={() => setUrlTabAndView('analytics')}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'analytics'
                     ? 'bg-indigo-600 text-white shadow-xs'
@@ -267,7 +310,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('activity')}
+                onClick={() => setUrlTabAndView('activity')}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
                   activeTab === 'activity'
                     ? 'bg-indigo-600 text-white shadow-xs'
@@ -308,17 +351,48 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
         </div>
       </div>
 
+      {selectedTaskId && !isLoading && !error && !activeTask && (
+        <div className="flex items-center justify-between rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300">
+          <span>
+            The linked task could not be found in this project (it may have been deleted).
+          </span>
+          <button
+            type="button"
+            onClick={() => selectTaskInUrl(null, true)}
+            className="font-semibold underline cursor-pointer ml-4 shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Render Active View Tab */}
       {activeTab === 'analytics' && (
-        <ProjectAnalyticsView
-          workspaceId={workspaceId}
-          projectId={projectId}
-          projectName={currentProjectName}
-        />
+        <Suspense
+          fallback={
+            <p className="text-sm text-gray-500 dark:text-gray-400 py-8">Loading analytics...</p>
+          }
+        >
+          <ProjectAnalyticsView
+            workspaceId={workspaceId}
+            projectId={projectId}
+            projectName={currentProjectName}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'activity' && (
-        <ActivityTimeline projectId={projectId} projectName={currentProjectName} />
+        <Suspense
+          fallback={
+            <p className="text-sm text-gray-500 dark:text-gray-400 py-8">Loading activity...</p>
+          }
+        >
+          <ActivityTimeline
+            projectId={projectId}
+            projectName={currentProjectName}
+            onSelectTask={(taskId) => selectTaskInUrl(taskId)}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'board' && (
@@ -460,7 +534,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                           task={task}
                           onStatusChange={handleStatusChange}
                           onDelete={handleDelete}
-                          onClick={setSelectedTask}
+                          onClick={(clickedTask) => selectTaskInUrl(clickedTask.id)}
                         />
                       ))}
 
@@ -483,18 +557,37 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
           )}
 
           {activeView === 'list' && (
-            <TaskListView
-              tasks={filteredTasks}
-              members={members}
-              onSelectTask={setSelectedTask}
-              onUpdateTask={(taskId, input) => {
-                void updateTask({ taskId, input })
-              }}
-            />
+            <Suspense
+              fallback={
+                <p className="text-sm text-gray-500 dark:text-gray-400 py-8">
+                  Loading list view...
+                </p>
+              }
+            >
+              <TaskListView
+                tasks={filteredTasks}
+                members={members}
+                onSelectTask={(clickedTask) => selectTaskInUrl(clickedTask.id)}
+                onUpdateTask={(taskId, input) => {
+                  void updateTask({ taskId, input })
+                }}
+              />
+            </Suspense>
           )}
 
           {activeView === 'calendar' && (
-            <TaskCalendarView tasks={filteredTasks} onSelectTask={setSelectedTask} />
+            <Suspense
+              fallback={
+                <p className="text-sm text-gray-500 dark:text-gray-400 py-8">
+                  Loading calendar view...
+                </p>
+              }
+            >
+              <TaskCalendarView
+                tasks={filteredTasks}
+                onSelectTask={(clickedTask) => selectTaskInUrl(clickedTask.id)}
+              />
+            </Suspense>
           )}
         </>
       )}
@@ -516,18 +609,17 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
       />
 
       {activeTask && (
-        <TaskDetailPanel
-          task={activeTask}
-          projectId={projectId}
-          workspaceId={workspaceId}
-          members={members}
-          projectTasks={tasks}
-          onSelectTaskId={(nextId) => {
-            const target = tasks.find((t) => t.id === nextId)
-            if (target) setSelectedTask(target)
-          }}
-          onClose={() => setSelectedTask(null)}
-        />
+        <Suspense fallback={null}>
+          <TaskDetailPanel
+            task={activeTask}
+            projectId={projectId}
+            workspaceId={workspaceId}
+            members={members}
+            projectTasks={tasks}
+            onSelectTaskId={(nextId) => selectTaskInUrl(nextId)}
+            onClose={() => selectTaskInUrl(null)}
+          />
+        </Suspense>
       )}
 
       <ProjectSettingsModal

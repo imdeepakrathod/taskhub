@@ -20,7 +20,13 @@ const statusBadgeColors = {
   BACKLOG: 'bg-gray-50 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
 }
 
-export function SearchModal({ isOpen, workspaceId, onClose, onSelectProject }: SearchModalProps) {
+export function SearchModal({
+  isOpen,
+  workspaceId,
+  onClose,
+  onSelectProject,
+  onSelectTask,
+}: SearchModalProps) {
   const [input, setInput] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -69,15 +75,19 @@ export function SearchModal({ isOpen, workspaceId, onClose, onSelectProject }: S
   }
 
   const handleTaskClick = (task: SearchTaskResult) => {
-    onSelectProject({
-      id: task.projectId,
-      name: task.project.name,
-      description: null,
-      workspaceId,
-      createdById: '',
-      createdAt: '',
-      updatedAt: '',
-    })
+    if (onSelectTask) {
+      onSelectTask(task)
+    } else {
+      onSelectProject({
+        id: task.projectId,
+        name: task.project.name,
+        description: null,
+        workspaceId,
+        createdById: '',
+        createdAt: '',
+        updatedAt: '',
+      })
+    }
     handleClose()
   }
 

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 import { AttachmentList } from '../../attachments'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { CommentThread } from '../../comments'
@@ -55,6 +57,23 @@ export function TaskDetailPanel({
   const { updateTask } = useTaskMutations(projectId)
   const { data: allLabels = [] } = useLabels(workspaceId)
   const { attachLabel, detachLabel } = useLabelMutations(workspaceId, projectId)
+  const [copiedLink, setCopiedLink] = useState(false)
+
+  useEffect(() => {
+    if (!copiedLink) return
+    const timer = setTimeout(() => setCopiedLink(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copiedLink])
+
+  const handleCopyLink = async () => {
+    const shareUrl = `${window.location.origin}/w/${workspaceId}/projects/${projectId}?task=${encodeURIComponent(task.id)}`
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setCopiedLink(true)
+    } catch {
+      // Ignore clipboard permission errors cleanly
+    }
+  }
 
   const attachedLabelIds = new Set(task.taskLabels?.map((tl) => tl.label.id) ?? [])
   const unattachedLabels = allLabels.filter((l) => !attachedLabelIds.has(l.id))
@@ -108,12 +127,23 @@ export function TaskDetailPanel({
           <h2 className="text-base font-bold text-gray-900 dark:text-gray-100 truncate pr-4">
             Task Details
           </h2>
-          <button
-            onClick={onClose}
-            className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition cursor-pointer"
-          >
-            ✕
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleCopyLink()}
+              title="Copy direct link to this task"
+              className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-2.5 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer"
+            >
+              {copiedLink ? '✓ Copied' : '🔗 Copy link'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto">

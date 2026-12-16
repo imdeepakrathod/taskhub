@@ -6,6 +6,7 @@ type WorkspaceOverviewViewProps = {
   workspaceId: string
   workspaceName: string
   onOpenProject: (projectId: string, projectName: string) => void
+  onSelectTask?: (projectId: string, taskId: string) => void
   onOpenCreateProject: () => void
   onNavigateView: (view: 'projects' | 'my-tasks' | 'activity' | 'team') => void
 }
@@ -14,6 +15,7 @@ export function WorkspaceOverviewView({
   workspaceId,
   workspaceName,
   onOpenProject,
+  onSelectTask,
   onOpenCreateProject,
   onNavigateView,
 }: WorkspaceOverviewViewProps) {
@@ -276,6 +278,7 @@ export function WorkspaceOverviewView({
               showProjectBadge
               compact
               onSelectProject={(projId, projName) => onOpenProject(projId, projName)}
+              onSelectTask={onSelectTask}
             />
           )}
         </div>

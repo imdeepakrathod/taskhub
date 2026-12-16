@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 
 import { useAuth } from '../../features/auth/hooks/useAuth'
+import { NotificationBell } from '../../features/notifications'
 import type { Project } from '../../features/projects/types'
 import { SearchModal } from '../../features/search'
-import { CreateWorkspaceModal, WorkspaceSettingsModal } from '../../features/workspaces'
+import type { SearchTaskResult } from '../../features/search/types'
+import { CreateWorkspaceModal } from '../../features/workspaces/components/CreateWorkspaceModal'
+import { WorkspaceSettingsModal } from '../../features/workspaces/components/WorkspaceSettingsModal'
 import type { Workspace } from '../../features/workspaces/types'
-import { NotificationBell } from '../../features/notifications'
 import { ThemeToggle } from '../common/ThemeToggle'
 export type AppView = 'overview' | 'projects' | 'team' | 'my-tasks' | 'labels' | 'activity'
+
+const VIEW_LABELS: Record<Exclude<AppView, 'projects'>, string> = {
+  overview: 'Overview',
+  team: 'Team',
+  'my-tasks': 'My Tasks',
+  labels: 'Labels',
+  activity: 'Activity',
+}
 
 type AppLayoutProps = {
   workspaces: Workspace[]
@@ -18,7 +28,9 @@ type AppLayoutProps = {
   onSelectWorkspace: (workspaceId: string) => void
   onNavigate: (view: AppView) => void
   onSelectProject?: (project: Project) => void
+  onSelectTask?: (task: SearchTaskResult) => void
   onOpenCreateProject?: () => void
+  onNoWorkspacesLeft?: () => void
   children: React.ReactNode
 }
 
@@ -31,7 +43,9 @@ export function AppLayout({
   onSelectWorkspace,
   onNavigate,
   onSelectProject,
+  onSelectTask,
   onOpenCreateProject,
+  onNoWorkspacesLeft,
   children,
 }: AppLayoutProps) {
   const { user, logout } = useAuth()
@@ -338,51 +352,48 @@ export function AppLayout({
           <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
             <span>Workspaces</span>
             <span>/</span>
-            <span className="font-semibold text-gray-900 dark:text-gray-100">
-              {activeWorkspace?.name ?? 'Dashboard'}
-            </span>
-            {activeProject && activeView === 'projects' && (
-              <>
-                <span>/</span>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">
-                  {activeProject.name}
-                </span>
-              </>
+            {activeWorkspace ? (
+              <button
+                type="button"
+                onClick={() => onNavigate('overview')}
+                className="font-semibold text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer"
+              >
+                {activeWorkspace.name}
+              </button>
+            ) : (
+              <span className="font-semibold text-gray-900 dark:text-gray-100">Dashboard</span>
             )}
-
-            {activeView === 'overview' && (
-              <>
-                <span>/</span>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">Overview</span>
-              </>
-            )}
-
-            {activeView === 'team' && (
-              <>
-                <span>/</span>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">Team</span>
-              </>
-            )}
-
-            {activeView === 'my-tasks' && (
-              <>
-                <span>/</span>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">My Tasks</span>
-              </>
-            )}
-
-            {activeView === 'labels' && (
-              <>
-                <span>/</span>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">Labels</span>
-              </>
-            )}
-
-            {activeView === 'activity' && (
-              <>
-                <span>/</span>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">Activity</span>
-              </>
+            {activeView === 'projects' ? (
+              activeProject ? (
+                <>
+                  <span>/</span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('projects')}
+                    className="hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer"
+                  >
+                    Projects
+                  </button>
+                  <span>/</span>
+                  <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    {activeProject.name}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span>/</span>
+                  <span className="font-semibold text-gray-900 dark:text-gray-100">Projects</span>
+                </>
+              )
+            ) : (
+              activeWorkspace && (
+                <>
+                  <span>/</span>
+                  <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    {VIEW_LABELS[activeView]}
+                  </span>
+                </>
+              )
             )}
           </div>
 
@@ -432,6 +443,8 @@ export function AppLayout({
             const remaining = workspaces.filter((w) => w.id !== activeWorkspace.id)
             if (remaining.length > 0) {
               onSelectWorkspace(remaining[0].id)
+            } else {
+              onNoWorkspacesLeft?.()
             }
           }}
         />
@@ -443,6 +456,7 @@ export function AppLayout({
           workspaceId={activeWorkspace.id}
           onClose={() => setShowSearch(false)}
           onSelectProject={onSelectProject}
+          onSelectTask={onSelectTask}
         />
       )}
     </div>

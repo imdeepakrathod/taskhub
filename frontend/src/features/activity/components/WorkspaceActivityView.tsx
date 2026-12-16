@@ -7,6 +7,7 @@ import { ActivityFeedList } from './ActivityFeedList'
 type WorkspaceActivityViewProps = {
   workspaceId: string
   onSelectProject?: (projectId: string, projectName: string) => void
+  onSelectTask?: (projectId: string, taskId: string) => void
 }
 
 const ACTION_FILTERS: { value: ActivityAction | 'ALL'; label: string }[] = [
@@ -22,6 +23,7 @@ const ACTION_FILTERS: { value: ActivityAction | 'ALL'; label: string }[] = [
 export function WorkspaceActivityView({
   workspaceId,
   onSelectProject,
+  onSelectTask,
 }: WorkspaceActivityViewProps) {
   const { data: activities = [], isLoading, error } = useWorkspaceActivity(workspaceId)
   const [searchQuery, setSearchQuery] = useState('')
@@ -137,6 +139,7 @@ export function WorkspaceActivityView({
           activities={filteredActivities}
           showProjectBadge
           onSelectProject={onSelectProject}
+          onSelectTask={onSelectTask}
         />
       )}
     </div>

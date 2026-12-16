@@ -190,14 +190,18 @@ type ActivityFeedListProps = {
   activities: ActivityLog[]
   showProjectBadge?: boolean
   compact?: boolean
+  fallbackProjectId?: string
   onSelectProject?: (projectId: string, projectName: string) => void
+  onSelectTask?: (projectId: string, taskId: string) => void
 }
 
 export function ActivityFeedList({
   activities,
   showProjectBadge = false,
   compact = false,
+  fallbackProjectId,
   onSelectProject,
+  onSelectTask,
 }: ActivityFeedListProps) {
   return (
     <div
@@ -205,6 +209,12 @@ export function ActivityFeedList({
     >
       {activities.map((activity) => {
         const config = actionConfig[activity.action] || actionConfig.TASK_UPDATED
+        const resolvedProjectId = activity.project?.id ?? activity.projectId ?? fallbackProjectId
+        const canOpenTask =
+          Boolean(onSelectTask) &&
+          Boolean(resolvedProjectId) &&
+          activity.entityType === 'TASK' &&
+          activity.action !== 'TASK_DELETED'
 
         return (
           <div key={activity.id} className="relative flex items-start gap-3">
@@ -243,12 +253,23 @@ export function ActivityFeedList({
                     </button>
                   )}
                 </div>
-                <span
-                  title={new Date(activity.createdAt).toLocaleString()}
-                  className="text-[10px] text-gray-400 dark:text-gray-500 shrink-0"
-                >
-                  {timeAgo(activity.createdAt)}
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  {canOpenTask && resolvedProjectId && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectTask?.(resolvedProjectId, activity.entityId)}
+                      className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    >
+                      Open task ↗
+                    </button>
+                  )}
+                  <span
+                    title={new Date(activity.createdAt).toLocaleString()}
+                    className="text-[10px] text-gray-400 dark:text-gray-500"
+                  >
+                    {timeAgo(activity.createdAt)}
+                  </span>
+                </div>
               </div>
 
               <div className="mt-1 text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
