@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { asyncHandler } from '../../common/utils/asyncHandler.js'
 import { authenticate } from '../../middlewares/authenticate.js'
 import { authorizeTaskAccess } from '../../middlewares/authorize.js'
+import { uploadRateLimiter } from '../../middlewares/rateLimit.js'
 import { uploadAttachment } from '../../middlewares/upload.js'
 
 import {
@@ -20,6 +21,7 @@ attachmentsRouter.get('/', asyncHandler(listTaskAttachmentsController))
 
 attachmentsRouter.post(
   '/',
+  uploadRateLimiter,
   uploadAttachment.single('file'),
   asyncHandler(uploadTaskAttachmentController),
 )
