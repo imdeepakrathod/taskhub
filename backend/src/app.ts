@@ -1,11 +1,15 @@
 import compression from 'compression'
 import cors from 'cors'
-import express from 'express'
+import express, { type NextFunction, type Request, type Response } from 'express'
 import helmet from 'helmet'
+import path from 'node:path'
+import swaggerUi from 'swagger-ui-express'
 
 import { NotFoundError } from './common/errors/httpErrors.js'
+import { asyncHandler } from './common/utils/asyncHandler.js'
 import { prisma } from './config/database.js'
 import { env } from './config/env.js'
+import { openApiDocument } from './config/openapi.js'
 import { errorHandler } from './middlewares/errorHandler.js'
 import authRouter from './modules/auth/auth.routes.js'
 import cookieParser from 'cookie-parser'
@@ -20,7 +24,6 @@ import {
   workspaceActivityRouter,
 } from './modules/activity/activity.routes.js'
 import searchRouter from './modules/search/search.routes.js'
-import path from 'node:path'
 import attachmentsRouter from './modules/attachments/attachments.routes.js'
 import dependenciesRouter from './modules/dependencies/dependencies.routes.js'
 import notificationsRouter from './modules/notifications/notifications.routes.js'
@@ -29,9 +32,14 @@ import worklogsRouter from './modules/worklogs/worklogs.routes.js'
 import { getMyTasksController } from './modules/tasks/tasks.controller.js'
 import { authenticate } from './middlewares/authenticate.js'
 import { authorizeWorkspaceMember } from './middlewares/authorize.js'
-import { asyncHandler } from './common/utils/asyncHandler.js'
+import { apiRateLimiter } from './middlewares/rateLimit.js'
 
 const app = express()
+
+// Respect first reverse-proxy hop (Render/Nginx) so rate-limit IPs track real clients
+if (env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1)
+}
 
 app.disable('x-powered-by')
 
@@ -76,6 +84,30 @@ app.get('/ready', async (_req, res) => {
 })
 
 app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')))
+
+app.get('/api/docs.json', (_req, res) => {
+  res.status(200).json(openApiDocument)
+})
+
+app.use(
+  '/api/docs',
+  (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;",
+    )
+    next()
+  },
+  swaggerUi.serve,
+  swaggerUi.setup(openApiDocument, {
+    customSiteTitle: 'TaskHub API Docs',
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  }),
+)
+
+app.use('/api/v1', apiRateLimiter)
 
 app.use('/api/v1/auth', authRouter)
 app.use('/api/v1/workspaces', workspacesRouter)

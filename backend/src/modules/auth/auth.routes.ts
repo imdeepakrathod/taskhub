@@ -1,8 +1,9 @@
 import { Router } from 'express'
 
 import { asyncHandler } from '../../common/utils/asyncHandler.js'
-import { validateBody } from '../../middlewares/validate.js'
 import { authenticate } from '../../middlewares/authenticate.js'
+import { authRateLimiter } from '../../middlewares/rateLimit.js'
+import { validateBody } from '../../middlewares/validate.js'
 
 import {
   loginController,
@@ -14,9 +15,19 @@ import { loginBodySchema, registerBodySchema } from './auth.schema.js'
 
 const authRouter = Router()
 
-authRouter.post('/register', validateBody(registerBodySchema), asyncHandler(registerController))
+authRouter.post(
+  '/register',
+  authRateLimiter,
+  validateBody(registerBodySchema),
+  asyncHandler(registerController),
+)
 
-authRouter.post('/login', validateBody(loginBodySchema), asyncHandler(loginController))
+authRouter.post(
+  '/login',
+  authRateLimiter,
+  validateBody(loginBodySchema),
+  asyncHandler(loginController),
+)
 
 authRouter.post('/refresh', asyncHandler(refreshController))
 
