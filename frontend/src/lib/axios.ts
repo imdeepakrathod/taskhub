@@ -37,14 +37,15 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & {
 
 let refreshPromise: Promise<AuthSession> | null = null
 
+const SKIP_REFRESH_PATTERN = /\/auth\/(login|register|refresh|logout)$/
+
 function shouldSkipAutomaticRefresh(url?: string): boolean {
   if (!url) {
     return false
   }
 
-  return ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].some((path) =>
-    url.includes(path),
-  )
+  const normalized = url.split('?')[0]
+  return SKIP_REFRESH_PATTERN.test(normalized)
 }
 
 async function requestNewSession(): Promise<AuthSession> {
@@ -66,9 +67,12 @@ api.interceptors.response.use(
 
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined
+    const errorCode = (error.response?.data as { error?: { code?: string } } | undefined)?.error
+      ?.code
 
     const shouldAttemptRefresh =
       error.response?.status === 401 &&
+      errorCode !== 'INVALID_CURRENT_PASSWORD' &&
       originalRequest !== undefined &&
       !originalRequest._retry &&
       !shouldSkipAutomaticRefresh(originalRequest.url)

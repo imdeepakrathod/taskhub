@@ -198,6 +198,66 @@ export const openApiDocument = {
           '401': standardErrorResponses['401'],
         },
       },
+      patch: {
+        tags: ['Auth'],
+        summary: 'Update authenticated user display name',
+        security: secured,
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['name'],
+          properties: {
+            name: { type: 'string', minLength: 2, maxLength: 100 },
+          },
+        }),
+        responses: {
+          '200': okResponse('Updated user payload'),
+          '400': standardErrorResponses['400'],
+          '401': standardErrorResponses['401'],
+        },
+      },
+    },
+    '/api/v1/auth/password': {
+      patch: {
+        tags: ['Auth'],
+        summary: 'Change user password, revoke prior sessions, and rotate active refresh session',
+        security: secured,
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['currentPassword', 'newPassword'],
+          properties: {
+            currentPassword: { type: 'string', format: 'password' },
+            newPassword: { type: 'string', format: 'password', minLength: 12, maxLength: 128 },
+          },
+        }),
+        responses: {
+          '200': okResponse('Password changed and session rotated'),
+          '400': standardErrorResponses['400'],
+          '401': standardErrorResponses['401'],
+          '429': standardErrorResponses['429'],
+        },
+      },
+    },
+    '/api/v1/auth/sessions': {
+      get: {
+        tags: ['Auth'],
+        summary: 'Get active refresh session count for authenticated user',
+        security: secured,
+        responses: {
+          '200': okResponse('Active session summary'),
+          '401': standardErrorResponses['401'],
+        },
+      },
+    },
+    '/api/v1/auth/logout-all': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Revoke all active refresh sessions for authenticated user across all devices',
+        security: secured,
+        responses: {
+          '200': okResponse('All active sessions revoked'),
+          '401': standardErrorResponses['401'],
+        },
+      },
     },
     '/api/v1/workspaces': {
       get: {

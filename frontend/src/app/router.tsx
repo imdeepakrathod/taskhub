@@ -64,6 +64,10 @@ export const router = createBrowserRouter([
             path: 'team',
             element: null,
           },
+          {
+            path: 'settings',
+            element: null,
+          },
         ],
       },
     ],

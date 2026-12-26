@@ -12,6 +12,11 @@ const WorkspaceOverviewView = lazy(() =>
     default: m.WorkspaceOverviewView,
   })),
 )
+const WorkspaceSettingsView = lazy(() =>
+  import('../features/workspaces/components/WorkspaceSettingsView').then((m) => ({
+    default: m.WorkspaceSettingsView,
+  })),
+)
 const WorkspaceActivityView = lazy(() =>
   import('../features/activity/components/WorkspaceActivityView').then((m) => ({
     default: m.WorkspaceActivityView,
@@ -60,6 +65,7 @@ const VALID_VIEWS = new Set<AppView>([
   'labels',
   'activity',
   'team',
+  'settings',
 ])
 
 function resolveViewFromPath(pathname: string, projectId?: string): AppView {
@@ -231,6 +237,25 @@ export function DashboardPage() {
       )
     }
 
+    if (activeView === 'settings') {
+      return withViewSuspense(
+        <WorkspaceSettingsView
+          key={activeWorkspace.id}
+          workspace={activeWorkspace}
+          onNavigateView={(view) => navigateToView(view)}
+          onWorkspaceDeleted={() => {
+            const remaining = workspaces.filter((w) => w.id !== activeWorkspace.id)
+            if (remaining.length > 0) {
+              navigateToWorkspace(remaining[0].id)
+            } else {
+              navigate('/dashboard', { replace: true })
+            }
+          }}
+        />,
+        'Loading settings...',
+      )
+    }
+
     if (activeView === 'labels') {
       return withViewSuspense(
         <LabelsManagerView workspaceId={activeWorkspace.id} />,
@@ -308,7 +333,11 @@ export function DashboardPage() {
         onSelectProject={(project) => navigateToProject(project.id)}
         onSelectTask={(task) => navigateToProject(task.projectId, task.id)}
         onOpenCreateProject={() => setShowCreateProject(true)}
-        onNoWorkspacesLeft={() => navigate('/dashboard', { replace: true })}
+        onOpenProfileSettings={() => {
+          if (activeWorkspace) {
+            navigate(`/w/${activeWorkspace.id}/settings?section=account`)
+          }
+        }}
       >
         {renderContent()}
       </AppLayout>

@@ -6,12 +6,21 @@ import { authRateLimiter } from '../../middlewares/rateLimit.js'
 import { validateBody } from '../../middlewares/validate.js'
 
 import {
+  changePasswordController,
+  getSessionsController,
   loginController,
+  logoutAllController,
   logoutController,
   refreshController,
   registerController,
+  updateProfileController,
 } from './auth.controller.js'
-import { loginBodySchema, registerBodySchema } from './auth.schema.js'
+import {
+  changePasswordBodySchema,
+  loginBodySchema,
+  registerBodySchema,
+  updateProfileBodySchema,
+} from './auth.schema.js'
 
 const authRouter = Router()
 
@@ -33,6 +42,8 @@ authRouter.post('/refresh', asyncHandler(refreshController))
 
 authRouter.post('/logout', asyncHandler(logoutController))
 
+authRouter.post('/logout-all', authenticate, asyncHandler(logoutAllController))
+
 authRouter.get('/me', authenticate, (req, res) => {
   res.status(200).json({
     status: 'success',
@@ -41,5 +52,22 @@ authRouter.get('/me', authenticate, (req, res) => {
     },
   })
 })
+
+authRouter.patch(
+  '/me',
+  authenticate,
+  validateBody(updateProfileBodySchema),
+  asyncHandler(updateProfileController),
+)
+
+authRouter.patch(
+  '/password',
+  authRateLimiter,
+  authenticate,
+  validateBody(changePasswordBodySchema),
+  asyncHandler(changePasswordController),
+)
+
+authRouter.get('/sessions', authenticate, asyncHandler(getSessionsController))
 
 export default authRouter

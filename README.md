@@ -137,9 +137,14 @@
 
 ### 🛡️ API Hardening, OpenAPI Docs & Automated Full-Stack Tests
 
-- **Tiered Rate Limiting (`express-rate-limit`):** Brute-force protection on authentication (`/auth/login`, `/auth/register`), multipart upload throttling before Multer writes to disk, proxy-aware IP extraction (`trust proxy`), and standardized `429 RATE_LIMIT_EXCEEDED` headers (`RateLimit` draft-8) leaving `/health` & `/ready` unthrottled.
+- **Tiered Rate Limiting (`express-rate-limit`):** Brute-force protection on authentication (`/auth/login`, `/auth/register`, `/auth/password`), multipart upload throttling before Multer writes to disk, proxy-aware IP extraction (`trust proxy`), and standardized `429 RATE_LIMIT_EXCEEDED` headers (`RateLimit` draft-8) leaving `/health` & `/ready` unthrottled.
 - **Interactive OpenAPI 3.0.3 / Swagger UI (`/api/docs`):** Live documented REST specification (`GET /api/docs.json`) with persistent JWT Bearer authentication and route-scoped CSP headers.
 - **Full-Stack Automated Quality Gates:** Backend Supertest + PostgreSQL integration suite paired with frontend Vitest + React Testing Library integration tests wired into GitHub Actions CI.
+
+### ⚙️ Workspace Settings & Account Security Center
+
+- **Unified Left-Sidebar Settings Hub (`/w/:workspaceId/settings`):** Tabbed Workspace & Account settings replacing modal fragmentation, featuring slug/role inspection, RBAC-gated workspace renaming, and Danger Zone deletion.
+- **Clickable Profile & Security Card:** Bottom-left user avatar opens personal Profile & Security settings (`PATCH /api/v1/auth/me` display name sync, Argon2-verified `PATCH /api/v1/auth/password` with automatic prior-device revocation, live active refresh session count, and 1-click "Sign out all devices").
 
 ---
 

@@ -28,6 +28,15 @@ export const authSession = {
     emitChange()
   },
 
+  updateUser(user: AuthSession['user']): void {
+    if (!currentSession) return
+    currentSession = {
+      ...currentSession,
+      user,
+    }
+    emitChange()
+  },
+
   clearSession(): void {
     currentSession = null
     emitChange()
