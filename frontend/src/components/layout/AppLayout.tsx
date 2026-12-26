@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { NotificationBell } from '../../features/notifications'
@@ -6,10 +6,17 @@ import type { Project } from '../../features/projects/types'
 import { SearchModal } from '../../features/search'
 import type { SearchTaskResult } from '../../features/search/types'
 import { CreateWorkspaceModal } from '../../features/workspaces/components/CreateWorkspaceModal'
-import { WorkspaceSettingsModal } from '../../features/workspaces/components/WorkspaceSettingsModal'
 import type { Workspace } from '../../features/workspaces/types'
 import { ThemeToggle } from '../common/ThemeToggle'
-export type AppView = 'overview' | 'projects' | 'team' | 'my-tasks' | 'labels' | 'activity'
+
+const AccountSecurityPanel = lazy(() =>
+  import('../../features/auth/components/AccountSecurityPanel').then((m) => ({
+    default: m.AccountSecurityPanel,
+  })),
+)
+
+export type AppView =
+  'overview' | 'projects' | 'team' | 'my-tasks' | 'labels' | 'activity' | 'settings'
 
 const VIEW_LABELS: Record<Exclude<AppView, 'projects'>, string> = {
   overview: 'Overview',
@@ -17,6 +24,17 @@ const VIEW_LABELS: Record<Exclude<AppView, 'projects'>, string> = {
   'my-tasks': 'My Tasks',
   labels: 'Labels',
   activity: 'Activity',
+  settings: 'Settings',
+}
+
+function getUserInitials(value: string): string {
+  return value
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .toUpperCase()
+    .slice(0, 2)
 }
 
 type AppLayoutProps = {
@@ -30,7 +48,7 @@ type AppLayoutProps = {
   onSelectProject?: (project: Project) => void
   onSelectTask?: (task: SearchTaskResult) => void
   onOpenCreateProject?: () => void
-  onNoWorkspacesLeft?: () => void
+  onOpenProfileSettings?: () => void
   children: React.ReactNode
 }
 
@@ -45,13 +63,13 @@ export function AppLayout({
   onSelectProject,
   onSelectTask,
   onOpenCreateProject,
-  onNoWorkspacesLeft,
+  onOpenProfileSettings,
   children,
 }: AppLayoutProps) {
   const { user, logout } = useAuth()
   const [showCreateWs, setShowCreateWs] = useState(false)
   const [showWsMenu, setShowWsMenu] = useState(false)
-  const [showWsSettings, setShowWsSettings] = useState(false)
+  const [showAccountModal, setShowAccountModal] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
   const [projectsExpanded, setProjectsExpanded] = useState(true)
 
@@ -149,7 +167,7 @@ export function AppLayout({
                         type="button"
                         onClick={() => {
                           setShowWsMenu(false)
-                          setShowWsSettings(true)
+                          onNavigate('settings')
                         }}
                         className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
                       >
@@ -245,6 +263,19 @@ export function AppLayout({
               <span>👥</span>
               <span>Team</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('settings')}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 transition cursor-pointer ${
+                activeView === 'settings'
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-semibold'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <span>⚙️</span>
+              <span>Settings</span>
+            </button>
           </nav>
 
           {/* ── Polished Projects Tree (Linear/Notion Style) ────── */}
@@ -322,22 +353,38 @@ export function AppLayout({
           )}
         </div>
 
-        {/* User Info & Logout (Bottom) */}
+        {/* User Profile & Logout (Bottom) */}
         <div className="border-t border-gray-100 dark:border-gray-800 p-3">
-          <div className="flex items-center justify-between rounded-lg p-2 hover:bg-gray-50 dark:hover:bg-gray-800/60 transition">
-            <div className="min-w-0 pr-2">
-              <div className="truncate text-xs font-semibold text-gray-800 dark:text-gray-200">
-                {user?.name}
+          <div className="flex items-center justify-between gap-2 rounded-lg p-1.5 hover:bg-gray-50 dark:hover:bg-gray-800/60 transition">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeWorkspace && onOpenProfileSettings) {
+                  onOpenProfileSettings()
+                } else {
+                  setShowAccountModal(true)
+                }
+              }}
+              title="Profile & security settings"
+              className="flex flex-1 items-center gap-2.5 min-w-0 rounded-md p-1 text-left cursor-pointer group"
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                {getUserInitials(user?.name ?? user?.email ?? 'U')}
               </div>
-              <div className="truncate text-[11px] text-gray-400 dark:text-gray-500">
-                {user?.email}
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-xs font-semibold text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                  {user?.name}
+                </div>
+                <div className="truncate text-[11px] text-gray-400 dark:text-gray-500">
+                  {user?.email}
+                </div>
               </div>
-            </div>
+            </button>
             <button
               type="button"
               onClick={() => void logout()}
               title="Log out"
-              className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-800 transition cursor-pointer"
+              className="shrink-0 rounded-md border border-gray-200 dark:border-gray-700 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-800 transition cursor-pointer"
             >
               Exit
             </button>
@@ -434,20 +481,36 @@ export function AppLayout({
         onSuccess={(id) => onSelectWorkspace(id)}
       />
 
-      {activeWorkspace && (
-        <WorkspaceSettingsModal
-          isOpen={showWsSettings}
-          workspace={activeWorkspace}
-          onClose={() => setShowWsSettings(false)}
-          onDeleted={() => {
-            const remaining = workspaces.filter((w) => w.id !== activeWorkspace.id)
-            if (remaining.length > 0) {
-              onSelectWorkspace(remaining[0].id)
-            } else {
-              onNoWorkspacesLeft?.()
-            }
-          }}
-        />
+      {showAccountModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+          onClick={() => setShowAccountModal(false)}
+        >
+          <div
+            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl bg-gray-50 dark:bg-gray-950 p-6 shadow-2xl border border-gray-200 dark:border-gray-800 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                👤 Profile &amp; Security
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAccountModal(false)}
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-lg leading-none cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <Suspense
+              fallback={
+                <p className="text-xs text-gray-500 dark:text-gray-400 py-4">Loading profile...</p>
+              }
+            >
+              <AccountSecurityPanel />
+            </Suspense>
+          </div>
+        </div>
       )}
 
       {activeWorkspace && onSelectProject && (

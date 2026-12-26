@@ -43,6 +43,77 @@ export async function findUserCredentialsByEmail(email: string) {
   })
 }
 
+export async function findUserCredentialsById(userId: string) {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      passwordHash: true,
+      createdAt: true,
+    },
+  })
+}
+
+export async function updateUserName(userId: string, name: string) {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { name },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      createdAt: true,
+    },
+  })
+}
+
+export async function updateUserPasswordAndRotateSessions(data: {
+  userId: string
+  passwordHash: string
+  nextRefreshTokenHash: string
+  nextRefreshExpiresAt: Date
+}) {
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.update({
+      where: { id: data.userId },
+      data: { passwordHash: data.passwordHash },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+      },
+    })
+
+    await tx.refreshToken.updateMany({
+      where: { userId: data.userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    })
+
+    await tx.refreshToken.create({
+      data: {
+        tokenHash: data.nextRefreshTokenHash,
+        userId: data.userId,
+        expiresAt: data.nextRefreshExpiresAt,
+      },
+    })
+
+    return user
+  })
+}
+
+export async function countActiveUserRefreshTokens(userId: string): Promise<number> {
+  return prisma.refreshToken.count({
+    where: {
+      userId,
+      revokedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+  })
+}
+
 export async function createRefreshToken(data: {
   tokenHash: string
   userId: string
@@ -124,8 +195,8 @@ export async function revokeRefreshToken(tokenId: string): Promise<void> {
   })
 }
 
-export async function revokeAllUserRefreshTokens(userId: string): Promise<void> {
-  await prisma.refreshToken.updateMany({
+export async function revokeAllUserRefreshTokens(userId: string): Promise<number> {
+  const result = await prisma.refreshToken.updateMany({
     where: {
       userId,
       revokedAt: null,
@@ -134,4 +205,6 @@ export async function revokeAllUserRefreshTokens(userId: string): Promise<void> 
       revokedAt: new Date(),
     },
   })
+
+  return result.count
 }

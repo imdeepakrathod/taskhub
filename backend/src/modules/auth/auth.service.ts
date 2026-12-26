@@ -6,12 +6,22 @@ import { hashPassword, verifyPassword } from '../../common/utils/password.js'
 import { generateRefreshToken } from '../../common/utils/refreshToken.js'
 
 import {
+  countActiveUserRefreshTokens,
   createRefreshToken,
   createUser,
   findUserByEmail,
   findUserCredentialsByEmail,
+  findUserCredentialsById,
+  revokeAllUserRefreshTokens,
+  updateUserName,
+  updateUserPasswordAndRotateSessions,
 } from './auth.repository.js'
-import type { LoginInput, RegisterInput } from './auth.schema.js'
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+  UpdateProfileInput,
+} from './auth.schema.js'
 
 function createEmailConflictError(): ConflictError {
   return new ConflictError('An account with this email already exists', 'EMAIL_ALREADY_EXISTS')
@@ -83,4 +93,50 @@ export async function loginUser(input: LoginInput) {
     }),
     refreshToken: refreshToken.rawToken,
   }
+}
+
+export async function updateUserProfile(userId: string, input: UpdateProfileInput) {
+  return updateUserName(userId, input.name)
+}
+
+export async function changeUserPassword(userId: string, input: ChangePasswordInput) {
+  const user = await findUserCredentialsById(userId)
+
+  if (!user) {
+    throw new UnauthorizedError('Authentication required', 'UNAUTHENTICATED')
+  }
+
+  const isCurrentValid = await verifyPassword(user.passwordHash, input.currentPassword)
+  if (!isCurrentValid) {
+    throw new UnauthorizedError('Current password is incorrect', 'INVALID_CURRENT_PASSWORD')
+  }
+
+  const newPasswordHash = await hashPassword(input.newPassword)
+  const nextRefreshToken = generateRefreshToken()
+
+  const updatedUser = await updateUserPasswordAndRotateSessions({
+    userId: user.id,
+    passwordHash: newPasswordHash,
+    nextRefreshTokenHash: nextRefreshToken.tokenHash,
+    nextRefreshExpiresAt: nextRefreshToken.expiresAt,
+  })
+
+  return {
+    user: updatedUser,
+    accessToken: signAccessToken({
+      sub: updatedUser.id,
+      email: updatedUser.email,
+    }),
+    refreshToken: nextRefreshToken.rawToken,
+  }
+}
+
+export async function getActiveSessionsSummary(userId: string) {
+  const activeSessionsCount = await countActiveUserRefreshTokens(userId)
+  return { activeSessionsCount }
+}
+
+export async function revokeAllSessionsForUser(userId: string) {
+  const revokedSessionsCount = await revokeAllUserRefreshTokens(userId)
+  return { revokedSessionsCount }
 }
