@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { queryKeys } from '../../../constants/queryKeys'
+import { formatDisplayDate } from '../../../lib/date'
 import {
   changePassword,
   fetchActiveSessionsCount,
@@ -136,8 +137,7 @@ export function AccountSecurityPanel() {
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {user?.email}
-                {user?.createdAt &&
-                  ` · Member since ${new Date(user.createdAt).toLocaleDateString()}`}
+                {user?.createdAt && ` · Member since ${formatDisplayDate(user.createdAt)}`}
               </p>
             </div>
           </div>

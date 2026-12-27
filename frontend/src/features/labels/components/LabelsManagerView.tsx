@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { AxiosError } from 'axios'
 
+import { formatDisplayDate } from '../../../lib/date'
 import { PRESET_LABEL_COLORS } from '../constants'
 import { useLabelMutations } from '../hooks/useLabelMutations'
 import { useLabels } from '../hooks/useLabels'
@@ -346,7 +347,7 @@ export function LabelsManagerView({ workspaceId }: LabelsManagerViewProps) {
 
                       {/* Column 4: Created At */}
                       <td className="py-3 px-4 text-gray-500 dark:text-gray-400">
-                        {new Date(label.createdAt).toLocaleDateString()}
+                        {formatDisplayDate(label.createdAt)}
                       </td>
 
                       {/* Column 5: Actions */}

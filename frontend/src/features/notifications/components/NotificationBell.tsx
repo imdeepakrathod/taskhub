@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Bell, ClipboardList, MessageSquare } from 'lucide-react'
 
 import { useNotifications } from '../hooks/useNotifications'
 import type { Notification } from '../types'
@@ -57,11 +58,12 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         title="Notifications"
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100 transition shadow-2xs cursor-pointer"
+        aria-label="Notifications"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition shadow-2xs cursor-pointer"
       >
-        <span className="text-base">🔔</span>
+        <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-xs animate-pulse">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-xs">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -120,10 +122,12 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800">
+          <div className="max-h-80 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
             {displayedNotifications.length === 0 ? (
-              <div className="py-8 text-center text-xs text-gray-400 dark:text-gray-500">
-                {filter === 'unread' ? 'No unread notifications 🎉' : 'No notifications yet'}
+              <div className="py-8 text-center text-xs text-gray-600 dark:text-gray-300">
+                {filter === 'unread'
+                  ? 'All caught up — no unread notifications'
+                  : 'No notifications yet'}
               </div>
             ) : (
               displayedNotifications.map((notif) => (
@@ -134,8 +138,12 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
                     !notif.read ? 'bg-indigo-50/30 dark:bg-indigo-950/30' : ''
                   }`}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 text-sm">
-                    {notif.type === 'TASK_ASSIGNED' ? '📋' : '💬'}
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+                    {notif.type === 'TASK_ASSIGNED' ? (
+                      <ClipboardList className="h-4 w-4" />
+                    ) : (
+                      <MessageSquare className="h-4 w-4" />
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-gray-800 dark:text-gray-200 leading-snug">
@@ -144,7 +152,7 @@ export function NotificationBell({ workspaceId, onSelectTask }: NotificationBell
                       </span>
                       {notif.message.replace(`${notif.actor.name} `, '')}
                     </p>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                       {timeAgo(notif.createdAt)}
                     </p>
                   </div>

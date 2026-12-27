@@ -88,10 +88,24 @@ export async function getWorkspaceOverview(workspaceId: string) {
       where: { project: { workspaceId } },
       select: {
         id: true,
+        title: true,
         projectId: true,
         status: true,
+        priority: true,
         dueDate: true,
         estimatedMinutes: true,
+        project: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        assignee: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         blockedBy: {
           select: {
             blockingTask: {
@@ -126,6 +140,19 @@ export async function getWorkspaceOverview(workspaceId: string) {
   }
   const byProject = new Map<string, ProjectMetricBucket>()
 
+  type AttentionTaskItem = {
+    id: string
+    title: string
+    status: string
+    priority: string
+    dueDate: Date | null
+    isOverdue: boolean
+    blockerCount: number
+    project: { id: string; name: string }
+    assignee: { id: string; name: string } | null
+  }
+  const attentionCandidates: AttentionTaskItem[] = []
+
   for (const t of tasks) {
     const bucket = byProject.get(t.projectId) ?? {
       totalTasks: 0,
@@ -147,20 +174,48 @@ export async function getWorkspaceOverview(workspaceId: string) {
       openTasks += 1
       bucket.openTasks += 1
 
-      if (t.dueDate && t.dueDate < todayStart) {
+      const isOverdue = Boolean(t.dueDate && t.dueDate < todayStart)
+      if (isOverdue) {
         overdueTasks += 1
         bucket.overdueTasks += 1
       }
 
-      const isActivelyBlocked = t.blockedBy.some((dep) => dep.blockingTask.status !== 'DONE')
+      const blockerCount = t.blockedBy.filter((dep) => dep.blockingTask.status !== 'DONE').length
+      const isActivelyBlocked = blockerCount > 0
       if (isActivelyBlocked) {
         blockedTasks += 1
         bucket.blockedTasks += 1
+      }
+
+      if (isOverdue || isActivelyBlocked) {
+        attentionCandidates.push({
+          id: t.id,
+          title: t.title,
+          status: t.status,
+          priority: t.priority,
+          dueDate: t.dueDate,
+          isOverdue,
+          blockerCount,
+          project: t.project,
+          assignee: t.assignee,
+        })
       }
     }
 
     byProject.set(t.projectId, bucket)
   }
+
+  attentionCandidates.sort((a, b) => {
+    const scoreA = (a.isOverdue ? 2 : 0) + (a.blockerCount > 0 ? 1 : 0)
+    const scoreB = (b.isOverdue ? 2 : 0) + (b.blockerCount > 0 ? 1 : 0)
+    if (scoreB !== scoreA) return scoreB - scoreA
+    if (a.dueDate && b.dueDate) return a.dueDate.getTime() - b.dueDate.getTime()
+    if (a.dueDate) return -1
+    if (b.dueDate) return 1
+    return b.blockerCount - a.blockerCount
+  })
+
+  const needsAttention = attentionCandidates
 
   const totalTasks = tasks.length
   const completionPercentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0
@@ -197,6 +252,7 @@ export async function getWorkspaceOverview(workspaceId: string) {
       totalLoggedMinutes: worklogAgg._sum.durationMinutes ?? 0,
     },
     projectsHealth,
+    needsAttention,
     recentActivities,
   }
 }

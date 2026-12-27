@@ -110,6 +110,16 @@ describe('Workspace Overview & Global Activity API Integration Tests', () => {
       blockedTasks: 1,
     })
 
+    expect(overview.needsAttention).toHaveLength(1)
+    expect(overview.needsAttention[0]).toMatchObject({
+      id: blockedTaskId,
+      title: 'Ship Endpoints',
+      status: 'TODO',
+      isOverdue: true,
+      blockerCount: 1,
+      project: { id: project1Id, name: 'Core API' },
+    })
+
     expect(overview.recentActivities.length).toBeGreaterThan(0)
     expect(overview.recentActivities[0].project).toBeDefined()
 

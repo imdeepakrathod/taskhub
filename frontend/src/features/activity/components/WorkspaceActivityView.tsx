@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Clock, Search } from 'lucide-react'
 
 import { useWorkspaceActivity } from '../hooks/useWorkspaceActivity'
 import type { ActivityAction } from '../types'
@@ -67,29 +68,29 @@ export function WorkspaceActivityView({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
         <div>
           <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <span>🕒</span>
+            <Clock className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
             <span>Workspace Activity</span>
           </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
             Real-time audit log across all projects in this workspace
           </p>
         </div>
 
-        <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-3 py-1 text-xs font-semibold text-gray-700 dark:text-gray-300">
+        <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-3 py-1 text-xs font-semibold text-gray-700 dark:text-gray-200">
           {filteredActivities.length} of {activities.length} events
         </span>
       </div>
 
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3.5 shadow-2xs">
-        <div className="relative flex-1 min-w-[200px] max-w-xs">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">🔍</span>
+        <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
+          <Search className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search actor, task, project..."
-            className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 pl-8 pr-3 py-1.5 text-xs text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:border-indigo-500 focus:outline-hidden"
+            className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 pl-8 pr-3 py-2 text-xs text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:border-indigo-500 focus:outline-hidden"
           />
         </div>
 
@@ -138,6 +139,7 @@ export function WorkspaceActivityView({
         <ActivityFeedList
           activities={filteredActivities}
           showProjectBadge
+          groupByDate
           onSelectProject={onSelectProject}
           onSelectTask={onSelectTask}
         />

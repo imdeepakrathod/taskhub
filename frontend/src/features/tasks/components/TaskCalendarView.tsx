@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import type { Task } from '../types'
 
@@ -82,17 +83,19 @@ export function TaskCalendarView({ tasks, onSelectTask }: TaskCalendarViewProps)
             type="button"
             onClick={handlePrevMonth}
             title="Previous month"
-            className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1 text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition cursor-pointer shadow-2xs"
+            aria-label="Previous month"
+            className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1.5 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition cursor-pointer shadow-2xs"
           >
-            ◀
+            <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={handleNextMonth}
             title="Next month"
-            className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1 text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition cursor-pointer shadow-2xs"
+            aria-label="Next month"
+            className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1.5 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition cursor-pointer shadow-2xs"
           >
-            ▶
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>

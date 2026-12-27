@@ -1,3 +1,5 @@
+import { formatDisplayDate } from '../../../lib/date'
+
 export function formatDueDate(dateStr: string): {
   text: string
   status: 'overdue' | 'today' | 'tomorrow' | 'upcoming'
@@ -29,11 +31,8 @@ export function formatDueDate(dateStr: string): {
     return { text: 'Due tomorrow', status: 'tomorrow' }
   }
 
-  // Format as "Due Oct 25"
-  const formattedDate = target.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  })
+  // Format as "Due 7 Nov 2026"
+  const formattedDate = formatDisplayDate(target)
 
   return { text: `Due ${formattedDate}`, status: 'upcoming' }
 }
