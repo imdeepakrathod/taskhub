@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { formatDisplayDate } from '../../../lib/date'
 import { AttachmentList } from '../../attachments'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { CommentThread } from '../../comments'
@@ -302,8 +303,8 @@ export function TaskDetailPanel({
             )}
 
             <div className="flex gap-6 text-[11px] text-gray-400 dark:text-gray-500 pt-2">
-              <span>Created {new Date(task.createdAt).toLocaleDateString()}</span>
-              <span>Updated {new Date(task.updatedAt).toLocaleDateString()}</span>
+              <span>Created {formatDisplayDate(task.createdAt)}</span>
+              <span>Updated {formatDisplayDate(task.updatedAt)}</span>
             </div>
           </div>
           {/* Subtasks / Checklist Section */}

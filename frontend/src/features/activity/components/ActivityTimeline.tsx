@@ -24,14 +24,14 @@ export function ActivityTimeline({ projectId, projectName, onSelectTask }: Activ
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
+      <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-800 pb-3">
         <div>
           <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">Audit Trail</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
             History of events in {projectName}
           </p>
         </div>
-        <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2.5 py-0.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+        <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-3 py-1 text-xs font-semibold text-gray-700 dark:text-gray-200">
           {activities.length} events
         </span>
       </div>
@@ -43,6 +43,7 @@ export function ActivityTimeline({ projectId, projectName, onSelectTask }: Activ
       ) : (
         <ActivityFeedList
           activities={activities}
+          groupByDate
           fallbackProjectId={projectId}
           onSelectTask={onSelectTask ? (_, taskId) => onSelectTask(taskId) : undefined}
         />

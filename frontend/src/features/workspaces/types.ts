@@ -28,6 +28,24 @@ export type ProjectHealthItem = {
   blockedTasks: number
 }
 
+export type AttentionTaskItem = {
+  id: string
+  title: string
+  status: string
+  priority: string
+  dueDate: string | null
+  isOverdue: boolean
+  blockerCount: number
+  project: {
+    id: string
+    name: string
+  }
+  assignee: {
+    id: string
+    name: string
+  } | null
+}
+
 export type WorkspaceOverview = {
   summary: {
     totalProjects: number
@@ -42,5 +60,6 @@ export type WorkspaceOverview = {
     totalLoggedMinutes: number
   }
   projectsHealth: ProjectHealthItem[]
+  needsAttention: AttentionTaskItem[]
   recentActivities: ActivityLog[]
 }

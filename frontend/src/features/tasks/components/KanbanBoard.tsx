@@ -1,5 +1,16 @@
 import { Suspense, lazy, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import {
+  ArrowLeft,
+  BarChart3,
+  Calendar,
+  Clock,
+  Columns3,
+  List,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react'
 
 import { ManageLabelsModal } from '../../labels/components/ManageLabelsModal'
 import { useLabels } from '../../labels/hooks/useLabels'
@@ -10,8 +21,8 @@ import { useTaskMutations } from '../hooks/useTaskMutations'
 import { useTasks } from '../hooks/useTasks'
 import type { TaskPriority, TaskStatus } from '../types'
 import { formatDueDate } from '../utils/dateUtils'
+import { BoardMoreMenu } from './BoardMoreMenu'
 import { CreateTaskModal } from './CreateTaskModal'
-import { ExportTasksMenu } from './ExportTasksMenu'
 import { TaskCard } from './TaskCard'
 
 const ProjectAnalyticsView = lazy(() =>
@@ -33,10 +44,10 @@ const TaskCalendarView = lazy(() =>
 )
 
 const COLUMNS: { id: TaskStatus; label: string; dotColor: string }[] = [
-  { id: 'TODO', label: 'To Do', dotColor: 'bg-gray-400' },
-  { id: 'IN_PROGRESS', label: 'In Progress', dotColor: 'bg-blue-500' },
-  { id: 'IN_REVIEW', label: 'In Review', dotColor: 'bg-purple-500' },
-  { id: 'DONE', label: 'Done', dotColor: 'bg-green-500' },
+  { id: 'TODO', label: 'To do', dotColor: 'bg-gray-400' },
+  { id: 'IN_PROGRESS', label: 'In progress', dotColor: 'bg-blue-500' },
+  { id: 'IN_REVIEW', label: 'In review', dotColor: 'bg-purple-500' },
+  { id: 'DONE', label: 'Done', dotColor: 'bg-emerald-500' },
 ]
 
 type KanbanBoardProps = {
@@ -224,130 +235,129 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
-        <div className="flex items-center gap-3">
+      {/* Ordered Project Toolbar */}
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between border-b border-gray-200 dark:border-gray-800 pb-4">
+        {/* Left: Back, Title, Live badge */}
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
           <button
+            type="button"
             onClick={onBack}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/60 shadow-2xs transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/60 shadow-2xs transition cursor-pointer shrink-0"
           >
-            ← Back to Projects
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Projects</span>
           </button>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 truncate">
             {currentProjectName}
           </h2>
 
-          {/* Real-time Connection Status Badge */}
           {isConnected ? (
             <span
               title="Real-time WebSockets connected"
-              className="flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 shrink-0"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live
+              <span>Live</span>
             </span>
           ) : (
             <span
               title="Connecting to real-time server..."
-              className="flex items-center gap-1.5 rounded-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-2 py-0.5 text-[10px] font-medium text-gray-400 dark:text-gray-500"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-2.5 py-0.5 text-xs font-medium text-gray-600 dark:text-gray-300 shrink-0"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-gray-300 dark:bg-gray-600" />
-              Connecting
+              <span className="h-1.5 w-1.5 rounded-full bg-gray-400 dark:bg-gray-500" />
+              <span>Connecting</span>
             </span>
           )}
-
-          {/* View Mode & Analytics Navigation */}
-          <div className="flex items-center gap-2">
-            {/* View Switcher: Board | List | Calendar */}
-            <div className="flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setUrlTabAndView('board', 'board')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
-                  activeTab === 'board' && activeView === 'board'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
-              >
-                ▦ Board
-              </button>
-              <button
-                type="button"
-                onClick={() => setUrlTabAndView('board', 'list')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
-                  activeTab === 'board' && activeView === 'list'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
-              >
-                ☰ List
-              </button>
-              <button
-                type="button"
-                onClick={() => setUrlTabAndView('board', 'calendar')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
-                  activeTab === 'board' && activeView === 'calendar'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
-              >
-                📅 Calendar
-              </button>
-            </div>
-
-            {/* Sub-tabs: Analytics & Activity */}
-            <div className="flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setUrlTabAndView('analytics')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
-                  activeTab === 'analytics'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
-              >
-                📊 Analytics
-              </button>
-              <button
-                type="button"
-                onClick={() => setUrlTabAndView('activity')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
-                  activeTab === 'activity'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
-              >
-                🕒 Activity
-              </button>
-            </div>
-          </div>
         </div>
 
-        {/* Top Right Actions */}
-        <div className="flex items-center gap-2.5">
-          <ExportTasksMenu
-            tasks={filteredTasks}
-            allTasks={tasks}
-            projectName={currentProjectName}
-          />
-          <button
-            onClick={() => setSettingsModalOpen(true)}
-            className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/60 shadow-2xs transition cursor-pointer"
-          >
-            ⚙️ Settings
-          </button>
-          <button
-            onClick={() => setLabelsModalOpen(true)}
-            className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/60 shadow-2xs transition cursor-pointer"
-          >
-            🏷️ Labels
-          </button>
-          <button
-            onClick={() => openCreateForColumn('TODO')}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 shadow-xs transition cursor-pointer"
-          >
-            + Add Task
-          </button>
+        {/* Center/Right: View Switcher + Actions ("Add task" primary, "More" menu) */}
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+          {/* Unified View Switcher */}
+          <div className="flex flex-wrap items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setUrlTabAndView('board', 'board')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
+                activeTab === 'board' && activeView === 'board'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <Columns3 className="h-3.5 w-3.5" />
+              <span>Board</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setUrlTabAndView('board', 'list')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
+                activeTab === 'board' && activeView === 'list'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              <span>List</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setUrlTabAndView('board', 'calendar')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
+                activeTab === 'board' && activeView === 'calendar'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <Calendar className="h-3.5 w-3.5" />
+              <span>Calendar</span>
+            </button>
+
+            <span className="mx-1 h-4 w-px bg-gray-200 dark:bg-gray-700 hidden sm:inline-block" />
+
+            <button
+              type="button"
+              onClick={() => setUrlTabAndView('analytics')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
+                activeTab === 'analytics'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              <span>Analytics</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setUrlTabAndView('activity')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
+                activeTab === 'activity'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              <span>Activity</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <BoardMoreMenu
+              tasks={filteredTasks}
+              allTasks={tasks}
+              projectName={currentProjectName}
+              onOpenLabels={() => setLabelsModalOpen(true)}
+              onOpenSettings={() => setSettingsModalOpen(true)}
+            />
+
+            <button
+              type="button"
+              onClick={() => openCreateForColumn('TODO')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 shadow-xs transition cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add task</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -370,7 +380,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
       {activeTab === 'analytics' && (
         <Suspense
           fallback={
-            <p className="text-sm text-gray-500 dark:text-gray-400 py-8">Loading analytics...</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 py-8">Loading analytics...</p>
           }
         >
           <ProjectAnalyticsView
@@ -384,7 +394,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
       {activeTab === 'activity' && (
         <Suspense
           fallback={
-            <p className="text-sm text-gray-500 dark:text-gray-400 py-8">Loading activity...</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 py-8">Loading activity...</p>
           }
         >
           <ActivityTimeline
@@ -397,23 +407,26 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
 
       {activeTab === 'board' && (
         <>
-          {/* Filter Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3.5 shadow-2xs">
-            <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
-              <div className="relative min-w-[200px] flex-1 max-w-xs">
+          {/* Responsive Filter Toolbar */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3.5 shadow-2xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 lg:flex lg:flex-wrap items-center gap-2.5 flex-1">
+              <div className="relative sm:col-span-2 md:col-span-1 lg:min-w-[200px] lg:max-w-xs lg:flex-1">
+                <Search className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search tasks..."
-                  className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 pl-8 pr-7 py-2 text-xs text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
                 {searchQuery && (
                   <button
+                    type="button"
+                    aria-label="Clear search"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer"
                   >
-                    ✕
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
@@ -421,7 +434,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value as TaskPriority | 'ALL')}
-                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="w-full lg:w-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="URGENT">Urgent</option>
@@ -433,7 +446,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedAssignee}
                 onChange={(e) => setSelectedAssignee(e.target.value)}
-                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="w-full lg:w-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Assignees</option>
                 <option value="UNASSIGNED">Unassigned</option>
@@ -447,7 +460,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedLabel}
                 onChange={(e) => setSelectedLabel(e.target.value)}
-                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="w-full lg:w-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Labels</option>
                 {labels.map((l) => (
@@ -460,38 +473,39 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
               <select
                 value={selectedDueDate}
                 onChange={(e) => setSelectedDueDate(e.target.value)}
-                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                className="w-full lg:w-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-xs font-medium text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
               >
                 <option value="ALL">All Due Dates</option>
-                <option value="OVERDUE">🔴 Overdue</option>
-                <option value="TODAY_TOMORROW">🟡 Due Today / Tomorrow</option>
-                <option value="HAS_DUE_DATE">📅 Has Due Date</option>
-                <option value="NO_DUE_DATE">No Due Date</option>
+                <option value="OVERDUE">Overdue</option>
+                <option value="TODAY_TOMORROW">Due today / tomorrow</option>
+                <option value="HAS_DUE_DATE">Has due date</option>
+                <option value="NO_DUE_DATE">No due date</option>
               </select>
 
               {hasActiveFilters && (
                 <button
+                  type="button"
                   onClick={clearFilters}
-                  className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition cursor-pointer"
+                  className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition cursor-pointer justify-self-start"
                 >
                   Clear filters
                 </button>
               )}
             </div>
 
-            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+            <div className="text-xs text-gray-600 dark:text-gray-300 font-medium shrink-0">
               Showing {filteredTasks.length} of {tasks.length} tasks
             </div>
           </div>
 
           {isLoading && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">Loading board tasks...</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">Loading board tasks...</p>
           )}
-          {error && <p className="text-sm text-red-500">Failed to load tasks.</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">Failed to load tasks.</p>}
 
           {/* View Container: Board vs List vs Calendar */}
           {activeView === 'board' && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               {COLUMNS.map((col) => {
                 const colTasks = filteredTasks.filter((t) => t.status === col.id)
                 const isOverThisColumn = dragOverColumn === col.id
@@ -502,32 +516,34 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                     onDragOver={(e) => handleColumnDragOver(e, col.id)}
                     onDragLeave={handleColumnDragLeave}
                     onDrop={(e) => handleColumnDrop(e, col.id)}
-                    className={`flex flex-col rounded-xl border p-3 transition-colors ${
+                    className={`flex flex-col rounded-xl border p-3.5 transition-colors ${
                       isOverThisColumn
                         ? 'border-indigo-400 dark:border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40 ring-2 ring-indigo-200/70 dark:ring-indigo-800/50'
-                        : 'border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/60'
+                        : 'border-gray-200 dark:border-gray-800 bg-gray-100/70 dark:bg-gray-900/60'
                     }`}
                   >
                     <div className="flex items-center justify-between px-1 pb-3">
                       <div className="flex items-center gap-2">
                         <span className={`h-2.5 w-2.5 rounded-full ${col.dotColor}`} />
-                        <span className="font-semibold text-sm text-gray-800 dark:text-gray-200">
+                        <span className="font-semibold text-sm text-gray-900 dark:text-gray-100">
                           {col.label}
                         </span>
-                        <span className="rounded-full bg-gray-200/80 dark:bg-gray-800 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        <span className="rounded-full bg-gray-200 dark:bg-gray-800 px-2 py-0.5 text-xs font-semibold text-gray-700 dark:text-gray-200">
                           {colTasks.length}
                         </span>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openCreateForColumn(col.id)}
-                        title="Add task to column"
-                        className="rounded p-1 text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-200 text-sm transition cursor-pointer"
+                        title={`Add task to ${col.label}`}
+                        aria-label={`Add task to ${col.label}`}
+                        className="rounded-md p-1 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white transition cursor-pointer"
                       >
-                        +
+                        <Plus className="h-4 w-4" />
                       </button>
                     </div>
 
-                    <div className="flex-1 space-y-2.5 min-h-[320px]">
+                    <div className="flex-1 space-y-3 min-h-[160px] md:min-h-[320px]">
                       {colTasks.map((task) => (
                         <TaskCard
                           key={task.id}
@@ -539,13 +555,13 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
                       ))}
 
                       {isOverThisColumn && (
-                        <div className="rounded-lg border-2 border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/60 dark:bg-indigo-950/50 p-3 text-center text-xs font-medium text-indigo-600 dark:text-indigo-300">
+                        <div className="rounded-lg border-2 border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/60 dark:bg-indigo-950/50 p-3 text-center text-xs font-medium text-indigo-700 dark:text-indigo-300">
                           Drop to move to {col.label}
                         </div>
                       )}
 
                       {colTasks.length === 0 && !isOverThisColumn && (
-                        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 dark:border-gray-800 text-xs text-gray-400 dark:text-gray-500">
+                        <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-gray-300 dark:border-gray-700 text-xs font-medium text-gray-600 dark:text-gray-400">
                           {hasActiveFilters ? 'No matching tasks' : 'No tasks'}
                         </div>
                       )}
@@ -559,7 +575,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
           {activeView === 'list' && (
             <Suspense
               fallback={
-                <p className="text-sm text-gray-500 dark:text-gray-400 py-8">
+                <p className="text-sm text-gray-600 dark:text-gray-300 py-8">
                   Loading list view...
                 </p>
               }
@@ -578,7 +594,7 @@ export function KanbanBoard({ projectId, projectName, workspaceId, onBack }: Kan
           {activeView === 'calendar' && (
             <Suspense
               fallback={
-                <p className="text-sm text-gray-500 dark:text-gray-400 py-8">
+                <p className="text-sm text-gray-600 dark:text-gray-300 py-8">
                   Loading calendar view...
                 </p>
               }

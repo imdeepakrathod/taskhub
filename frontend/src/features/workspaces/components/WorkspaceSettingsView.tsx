@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { ArrowRight, Building2, Check, Settings, Tag, User, Users } from 'lucide-react'
 
+import { formatDisplayDate } from '../../../lib/date'
 import { AccountSecurityPanel } from '../../auth/components/AccountSecurityPanel'
 import { useWorkspaceMutations } from '../hooks/useWorkspaceMutations'
 import type { Workspace } from '../types'
@@ -91,10 +93,10 @@ export function WorkspaceSettingsView({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
         <div>
           <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <span>⚙️</span>
+            <Settings className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
             <span>Settings</span>
           </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
             Manage {workspace.name} configuration, personal profile, and account security
           </p>
         </div>
@@ -103,24 +105,26 @@ export function WorkspaceSettingsView({
           <button
             type="button"
             onClick={() => selectSection('workspace')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
               activeSection === 'workspace'
                 ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
             }`}
           >
-            🏢 Workspace
+            <Building2 className="h-3.5 w-3.5" />
+            <span>Workspace</span>
           </button>
           <button
             type="button"
             onClick={() => selectSection('account')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
               activeSection === 'account'
                 ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
             }`}
           >
-            👤 Profile &amp; Security
+            <User className="h-3.5 w-3.5" />
+            <span>Profile &amp; Security</span>
           </button>
         </div>
       </div>
@@ -141,7 +145,7 @@ export function WorkspaceSettingsView({
                   <code className="rounded bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 text-[11px] font-mono text-gray-700 dark:text-gray-300">
                     {workspace.slug}
                   </code>
-                  {' · '}Created {new Date(workspace.createdAt).toLocaleDateString()}
+                  {' · '}Created {formatDisplayDate(workspace.createdAt)}
                 </p>
               </div>
 
@@ -160,8 +164,9 @@ export function WorkspaceSettingsView({
               </div>
             )}
             {saveMessage && (
-              <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                ✓ {saveMessage}
+              <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <Check className="h-3.5 w-3.5 shrink-0" />
+                <span>{saveMessage}</span>
               </div>
             )}
 
@@ -209,15 +214,17 @@ export function WorkspaceSettingsView({
               className="flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition cursor-pointer shadow-2xs"
             >
               <div>
-                <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                  👥 Team &amp; Permissions
+                <div className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100">
+                  <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <span>Team &amp; Permissions</span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                   Invite teammates and manage OWNER, ADMIN, or MEMBER roles
                 </p>
               </div>
-              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                Open →
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                <span>Open</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </button>
 
@@ -227,15 +234,17 @@ export function WorkspaceSettingsView({
               className="flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition cursor-pointer shadow-2xs"
             >
               <div>
-                <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                  🏷️ Workspace Labels
+                <div className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100">
+                  <Tag className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <span>Workspace Labels</span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                   Configure shared color taxonomy across all projects
                 </p>
               </div>
-              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                Open →
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                <span>Open</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </button>
           </section>

@@ -1,36 +1,39 @@
+import { CheckSquare, ClipboardList, ShieldAlert } from 'lucide-react'
+
 import type { Member } from '../../members/types'
 import { LabelBadge } from '../../labels'
 import type { Task, TaskPriority, TaskStatus, UpdateTaskInput } from '../types'
+import { formatTaskPriority, formatTaskStatus } from '../utils/taskLabels'
 import { DueDateBadge } from './DueDateBadge'
 
 const statusOptions: Record<TaskStatus, { label: string; color: string }> = {
   BACKLOG: {
-    label: 'Backlog',
+    label: formatTaskStatus('BACKLOG'),
     color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
   },
   TODO: {
-    label: 'To Do',
+    label: formatTaskStatus('TODO'),
     color: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
   },
   IN_PROGRESS: {
-    label: 'In Progress',
+    label: formatTaskStatus('IN_PROGRESS'),
     color: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
   },
   IN_REVIEW: {
-    label: 'In Review',
+    label: formatTaskStatus('IN_REVIEW'),
     color: 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300',
   },
   DONE: {
-    label: 'Done',
+    label: formatTaskStatus('DONE'),
     color: 'bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300',
   },
 }
 
 const priorityOptions: Record<TaskPriority, { label: string; dot: string }> = {
-  LOW: { label: 'Low', dot: 'bg-gray-400' },
-  MEDIUM: { label: 'Medium', dot: 'bg-blue-500' },
-  HIGH: { label: 'High', dot: 'bg-orange-500' },
-  URGENT: { label: 'Urgent', dot: 'bg-red-500' },
+  LOW: { label: formatTaskPriority('LOW'), dot: 'bg-gray-400' },
+  MEDIUM: { label: formatTaskPriority('MEDIUM'), dot: 'bg-blue-500' },
+  HIGH: { label: formatTaskPriority('HIGH'), dot: 'bg-orange-500' },
+  URGENT: { label: formatTaskPriority('URGENT'), dot: 'bg-red-500' },
 }
 
 type TaskListViewProps = {
@@ -43,10 +46,10 @@ type TaskListViewProps = {
 export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: TaskListViewProps) {
   if (tasks.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-center">
-        <span className="text-2xl mb-1">📋</span>
-        <p className="text-sm font-medium text-gray-700 dark:text-gray-300">No tasks found</p>
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+      <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-center p-6">
+        <ClipboardList className="h-8 w-8 text-gray-500 dark:text-gray-400 mb-2" />
+        <p className="text-sm font-medium text-gray-800 dark:text-gray-200">No tasks found</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
           Try adjusting your filters or create a new task.
         </p>
       </div>
@@ -58,7 +61,7 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           {/* Table Header */}
-          <thead className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/50 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          <thead className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/50 text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300">
             <tr>
               <th className="py-3 px-4">Task Title</th>
               <th className="py-3 px-3 w-36">Status</th>
@@ -91,20 +94,24 @@ export function TaskListView({ tasks, members, onSelectTask, onUpdateTask }: Tas
                             .filter((d) => d.blockingTask.status !== 'DONE')
                             .map((d) => d.blockingTask.title)
                             .join(', ')}`}
-                          className="shrink-0 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300"
+                          className="shrink-0 inline-flex items-center gap-1 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-1.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300"
                         >
-                          ⛔ Blocked
+                          <ShieldAlert className="h-3 w-3" />
+                          <span>Blocked</span>
                         </span>
                       )}
                     {task.subtasks && task.subtasks.length > 0 && (
                       <span
-                        className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        className={`shrink-0 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold ${
                           task.subtasks.filter((s) => s.completed).length === task.subtasks.length
                             ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                            : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
+                            : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'
                         }`}
                       >
-                        ☑️ {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length}
+                        <CheckSquare className="h-3 w-3" />
+                        <span>
+                          {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length}
+                        </span>
                       </span>
                     )}
                   </div>

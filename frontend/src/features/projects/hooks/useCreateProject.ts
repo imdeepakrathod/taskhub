@@ -13,6 +13,9 @@ export function useCreateProject(workspaceId: string) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.projects.byWorkspace(workspaceId),
       })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.workspaces.overview(workspaceId),
+      })
     },
   })
 }

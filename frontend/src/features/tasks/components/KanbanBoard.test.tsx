@@ -49,10 +49,12 @@ vi.mock('../hooks/useTasks', () => ({
   }),
 }))
 
+const mockUpdateTask = vi.fn()
+
 vi.mock('../hooks/useTaskMutations', () => ({
   useTaskMutations: () => ({
     createTask: vi.fn(),
-    updateTask: vi.fn(),
+    updateTask: mockUpdateTask,
     deleteTask: vi.fn(),
   }),
 }))
@@ -217,5 +219,32 @@ describe('KanbanBoard', () => {
 
     await user.click(screen.getByRole('button', { name: /list/i }))
     expect(screen.getByTestId('board-url')).toHaveTextContent('/w/ws-1/projects/proj-1?view=list')
+  })
+
+  it('removes status dropdowns from board cards, supports Move to menu, and groups secondary actions under More', async () => {
+    const user = userEvent.setup()
+    renderBoard()
+
+    // Only the 4 filter bar selects exist (no per-card <select> status dropdowns)
+    expect(screen.getAllByRole('combobox')).toHaveLength(4)
+
+    // Primary Add task button is present and secondary items sit under More
+    expect(screen.getByRole('button', { name: /add task$/i })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /export csv/i })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /^more$/i }))
+    expect(screen.getByRole('menuitem', { name: /manage labels/i })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /project settings/i })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /export csv/i })).toBeInTheDocument()
+
+    // Move to menu changes task status cleanly without dropdown clutter
+    const moveButtons = screen.getAllByRole('button', { name: /move to/i })
+    await user.click(moveButtons[0])
+    await user.click(screen.getByRole('menuitem', { name: 'In review' }))
+
+    expect(mockUpdateTask).toHaveBeenCalledWith({
+      taskId: 'task-1',
+      input: { status: 'IN_REVIEW' },
+    })
   })
 })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { formatDisplayDate } from '../../../lib/date'
 import { useWorklogMutations, useWorklogs } from '../hooks/useWorklogs'
 import { formatMinutes, getWorklogProgress, parseTimeToMinutes } from '../utils/timeTracking'
 import { LogTimeModal } from './LogTimeModal'
@@ -217,7 +218,7 @@ export function TaskWorklogsSection({
                           {formatMinutes(log.durationMinutes)}
                         </span>
                         <span className="text-[10px] text-gray-400">
-                          {new Date(log.loggedAt).toLocaleDateString()}
+                          {formatDisplayDate(log.loggedAt)}
                         </span>
                       </div>
 

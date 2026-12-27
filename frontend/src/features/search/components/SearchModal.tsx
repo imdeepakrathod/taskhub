@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Folder, Search } from 'lucide-react'
 
 import type { Project } from '../../projects/types'
+import { formatTaskStatus } from '../../tasks/utils/taskLabels'
 import { useSearch } from '../hooks/useSearch'
 import type { SearchProjectResult, SearchTaskResult } from '../types'
 
@@ -104,33 +106,35 @@ export function SearchModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
-          <span className="text-gray-400 text-sm">🔍</span>
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/50">
+          <Search className="h-4 w-4 text-gray-500 dark:text-gray-400 shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Search tasks, projects... (Type to search)"
-            className="flex-1 bg-transparent text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none"
           />
-          <kbd className="rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-0.5 text-[10px] font-semibold text-gray-500 dark:text-gray-300 shadow-2xs">
+          <kbd className="rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-0.5 text-[11px] font-semibold text-gray-600 dark:text-gray-300 shadow-2xs">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
         <div className="max-h-96 overflow-y-auto p-2">
-          {isLoading && <p className="p-4 text-xs text-gray-400 text-center">Searching...</p>}
+          {isLoading && (
+            <p className="p-4 text-xs text-gray-600 dark:text-gray-300 text-center">Searching...</p>
+          )}
 
           {!isLoading && input.trim() && !hasResults && (
-            <p className="p-6 text-xs text-gray-400 text-center italic">
+            <p className="p-6 text-xs text-gray-600 dark:text-gray-300 text-center">
               No tasks or projects found matching &quot;{input}&quot;
             </p>
           )}
 
           {!input.trim() && (
-            <div className="p-8 text-center text-xs text-gray-400 dark:text-gray-500">
+            <div className="p-8 text-center text-xs text-gray-600 dark:text-gray-300">
               Type keywords to search across all tasks and projects in this workspace.
             </div>
           )}
@@ -138,7 +142,7 @@ export function SearchModal({
           {/* Projects Results */}
           {data?.projects && data.projects.length > 0 && (
             <div className="mb-3">
-              <span className="block px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+              <span className="block px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
                 Projects
               </span>
               <div className="space-y-1">
@@ -149,17 +153,21 @@ export function SearchModal({
                     className="flex w-full items-center justify-between rounded-lg p-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition group cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-sm">📁</span>
+                      <Folder className="h-4 w-4 text-gray-500 dark:text-gray-400 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-gray-900 dark:text-gray-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                           {proj.name}
                         </p>
                         {proj.description && (
-                          <p className="text-[11px] text-gray-400 truncate">{proj.description}</p>
+                          <p className="text-xs text-gray-600 dark:text-gray-300 truncate">
+                            {proj.description}
+                          </p>
                         )}
                       </div>
                     </div>
-                    <span className="text-[10px] text-gray-400">Open project →</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 dark:text-gray-300">
+                      Open <ArrowRight className="h-3 w-3" />
+                    </span>
                   </button>
                 ))}
               </div>
@@ -169,7 +177,7 @@ export function SearchModal({
           {/* Tasks Results */}
           {data?.tasks && data.tasks.length > 0 && (
             <div>
-              <span className="block px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+              <span className="block px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
                 Tasks
               </span>
               <div className="space-y-1">
@@ -183,20 +191,20 @@ export function SearchModal({
                       <p className="text-xs font-medium text-gray-900 dark:text-gray-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                         {task.title}
                       </p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                         in{' '}
-                        <span className="font-semibold text-gray-600 dark:text-gray-300">
+                        <span className="font-semibold text-gray-800 dark:text-gray-200">
                           {task.project.name}
                         </span>
                       </p>
                     </div>
 
                     <span
-                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                      className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${
                         statusBadgeColors[task.status]
                       }`}
                     >
-                      {task.status}
+                      {formatTaskStatus(task.status)}
                     </span>
                   </button>
                 ))}
