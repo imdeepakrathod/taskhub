@@ -103,7 +103,7 @@
 
 - **Granular Subtask Breakdown:** Split complex tasks into ordered, checkable sub-items directly inside the task detail drawer with inline click-to-edit titles.
 - **Optimistic UI & Instant Completion:** 0ms checkbox toggles powered by TanStack Query optimistic updates with automatic rollback safety.
-- **Kanban & List Progress Badges:** Visual completion counters (`☑️ 2/4`) and progress bars directly on Kanban cards and list rows, plus "Hide completed" filtering.
+- **Kanban & List Progress Badges:** Visual completion counters (`2/4`) and progress bars directly on Kanban cards and list rows, plus "Hide completed" filtering.
 - **Real-Time Checklist Sync:** Live Socket.IO broadcasts (`task:subtask_created`, `task:subtask_updated`, `task:subtask_deleted`) keep all project members synced instantly.
 
 ### 🏷️ Centralized Workspace Labels Manager
@@ -121,13 +121,13 @@
 ### 🔗 Task Dependencies & DFS Cycle Detection
 
 - **Directed Acyclic Graph (DAG) Validation:** Backend Depth-First Search (`O(V + E)`) prevents direct and transitive circular dependency loops (`400 CIRCULAR_DEPENDENCY`), self-dependencies, and cross-project links while supporting diamond DAGs.
-- **Blocker Indicators Across Views:** Displays `⛔ Blocked` warning badges on Kanban cards, List rows, and My Tasks until prerequisite tasks reach `DONE`.
+- **Blocker Indicators Across Views:** Displays `Blocked` warning badges on Kanban cards, List rows, Project Health cards, and My Tasks until prerequisite tasks reach `DONE`.
 - **1-Click Dependency Navigation:** Bidirectional `Blocked By` and `Blocking` lists inside the task drawer allow linking prerequisites, jumping straight to linked tasks, and real-time Socket.IO synchronization.
 
 ### 🏠 Workspace Overview & Global Activity Hub
 
-- **Executive Command Center (`Overview`):** Workspace-wide real-time KPIs aggregating open/completed/overdue tasks, blocked tasks, total logged hours, and per-project health progress bars in parallel PostgreSQL queries.
-- **Global Audit Stream (`Activity`):** Cross-project workspace audit timeline (`GET /api/v1/workspaces/:id/activity`) enriched with project badges, searchable by actor/task/project, and filterable by event category.
+- **Executive Command Center (`Overview`):** Workspace-wide real-time KPIs (`Workspace Progress`, clickable `Overdue Tasks` and `Blocked Tasks` stat drawers opening filtered task lists, and `Total Time Logged`), a **"Needs attention"** queue spotlighting overdue/blocked tasks, and per-project health progress cards computed via parallel PostgreSQL queries.
+- **Global Audit Stream (`Activity`):** Compact date-grouped activity feed (`Today`, `Yesterday`, `7 Nov 2026`) with consecutive repeated-update collapsing (`2 updates`), project tags, inline **Open task** links, and search/event-category filters (`GET /api/v1/workspaces/:id/activity`).
 
 ### 🔗 URL Deep-Linking & Route-Based Code Splitting
 
@@ -146,13 +146,19 @@
 - **Unified Left-Sidebar Settings Hub (`/w/:workspaceId/settings`):** Tabbed Workspace & Account settings replacing modal fragmentation, featuring slug/role inspection, RBAC-gated workspace renaming, and Danger Zone deletion.
 - **Clickable Profile & Security Card:** Bottom-left user avatar opens personal Profile & Security settings (`PATCH /api/v1/auth/me` display name sync, Argon2-verified `PATCH /api/v1/auth/password` with automatic prior-device revocation, live active refresh session count, and 1-click "Sign out all devices").
 
+### ✨ Responsive Workspace UI & Accessible Board Controls
+
+- **Full-Width Layout & Mobile Navigation Drawer:** Responsive edge-to-edge workspace layout with a slide-out mobile sidebar drawer across Overview, All Projects, My Tasks, Labels, Activity, Team, and Settings.
+- **Streamlined Kanban Toolbar & "Move to" Menu:** Prioritized toolbar with primary **Add task** CTA, consolidated **More** action menu, and an accessible card **Move to** column switcher alongside HTML5 drag-and-drop.
+- **All Projects Health & Consistent Formatting:** Project cards show live `open / total` counts, completion progress bars, and `overdue` / `blocked` indicators paired with unified `lucide-react` icons, human-readable status labels (`In review`), and consistent `7 Nov 2026` dates.
+
 ---
 
 ## 🏗️ System Architecture
 
 ```
                                 ┌───────────────────────────────────────┐
-                                │          CLIENT BROWSER BROWSER       │
+                                │            CLIENT BROWSER             │
                                 │   React 19 + Vite + Tailwind CSS v4   │
                                 └───────────────────┬───────────────────┘
                                                     │
@@ -187,7 +193,7 @@ Every critical query path in TaskHub is verified and benchmarked using PostgreSQ
 | Query Operation             | Index Strategy                            | Query Execution Plan                           | Measured Execution Time |
 | :-------------------------- | :---------------------------------------- | :--------------------------------------------- | :---------------------- |
 | **Task Listing by Project** | `@@index([projectId, position])`          | `Index Scan` (Direct ordered retrieval)        | **0.262 ms**            |
-| **Activity Feed Feed**      | `@@index([workspaceId, createdAt(Desc)])` | `Bitmap Index Scan` (Pre-sorted reverse index) | **0.076 ms (76 µs)**    |
+| **Activity Feed**           | `@@index([workspaceId, createdAt(Desc)])` | `Bitmap Index Scan` (Pre-sorted reverse index) | **0.076 ms (76 µs)**    |
 | **Project-Scoped Search**   | `@@index([projectId, position])`          | `Index Cond` pre-filter + `Filter ILIKE`       | **0.295 ms**            |
 
 ---
@@ -298,4 +304,4 @@ Access the application at `http://localhost:80`.
 
 ## 📄 License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
